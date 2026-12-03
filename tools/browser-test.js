@@ -178,6 +178,30 @@ const scenarios = [
       await sleep(400);
       check("塔罗解读已生成",
         await page.evaluate("return document.getElementById('reading-cards').children.length > 0;"));
+      check("塔罗综合解读启用打字机",
+        await page.evaluate("return !!document.querySelector('.summary-panel .typewriter-skip');"));
+      await page.evaluate(`
+        var skip = document.querySelector('.summary-panel .typewriter-skip');
+        if (skip) { skip.click(); }
+        return true;`);
+      await sleep(120);
+      check("塔罗跳过打字后全文显示",
+        await page.evaluate("var s = document.getElementById('reading-summary'); return s.textContent.length > 120 && !document.querySelector('.summary-panel .typewriter-skip');"));
+
+      await page.evaluate(`
+        var s = document.getElementById('reading-summary');
+        s.innerHTML = '<p>重新生成的第一段解读，用来确认打字机可以再次接管这段文字内容。</p><p>重新生成的第二段解读，同样应当逐字显示出来。</p>';
+        return true;`);
+      await sleep(240);
+      check("塔罗重新生成解读后打字机再次接管",
+        await page.evaluate("var s = document.getElementById('reading-summary'); return s.querySelectorAll('p.is-typing').length > 0 && document.querySelectorAll('.summary-panel .typewriter-skip').length === 1;"));
+      await page.evaluate(`
+        var skip = document.querySelector('.summary-panel .typewriter-skip');
+        if (skip) { skip.click(); }
+        return true;`);
+      await sleep(140);
+      check("塔罗二次跳过打字无重复按钮",
+        await page.evaluate("var s = document.getElementById('reading-summary'); return !document.querySelector('.summary-panel .typewriter-skip') && s.textContent.indexOf('重新生成的第一段解读') > -1;"));
 
       await page.evaluate("document.getElementById('save-reading').click(); return true;");
       await sleep(200);
@@ -220,14 +244,30 @@ const scenarios = [
         await page.evaluate("return !document.getElementById('liuren-calculate').disabled;"));
 
       await page.evaluate("document.getElementById('liuren-calculate').click(); return true;");
-      await sleep(1500);
+      await sleep(320);
       check("小六壬计算过程已展示",
         await page.evaluate("return document.querySelectorAll('#liuren-calculation-detail .calculation-step').length === 3;"));
+      check("小六壬掌诀光点已开始跳动",
+        await page.evaluate("return !!document.querySelector('#liuren-wheel .wheel-tracer.is-visible') && !!document.querySelector('#liuren-wheel .palace-node.is-current');"));
+
+      await page.evaluate("document.getElementById('liuren-skip').click(); return true;");
+      await sleep(160);
+      check("小六壬跳过动画后三宫定格",
+        await page.evaluate("return document.querySelectorAll('#liuren-calculation-detail .calculation-step.is-revealed').length === 3 && document.querySelectorAll('#liuren-wheel .palace-node.is-result').length >= 1 && !document.getElementById('liuren-result-button').disabled;"));
 
       await page.evaluate("document.getElementById('liuren-result-button').click(); return true;");
-      await sleep(300);
+      await sleep(220);
       check("小六壬三宫解读已生成",
         await page.evaluate("return document.querySelectorAll('#liuren-result .liuren-three-grid .palace-card, #liuren-result .liuren-three-grid > *').length === 3;"));
+      check("小六壬综合解读启用打字机",
+        await page.evaluate("return !!document.querySelector('#liuren-result .typewriter-skip') && !document.querySelector('#liuren-result .typewriter-skip').hidden;"));
+      await page.evaluate(`
+        var skip = document.querySelector('#liuren-result .typewriter-skip');
+        if (skip) { skip.click(); }
+        return true;`);
+      await sleep(120);
+      check("小六壬跳过打字后全文显示",
+        await page.evaluate("var b = document.querySelector('#liuren-result [data-typewriter-body]'); return !!b && b.textContent.length > 100 && document.querySelector('#liuren-result .typewriter-skip').hidden;"));
 
       await page.evaluate("document.getElementById('liuren-save').click(); return true;");
       await sleep(200);
@@ -237,6 +277,11 @@ const scenarios = [
       check("小六壬记录已写入 localStorage",
         liuren.length === 1 && Array.isArray(liuren[0].result.palaces),
         "共 " + stored.length + " 条");
+
+      await page.evaluate("document.getElementById('liuren-restart').click(); return true;");
+      await sleep(260);
+      check("小六壬重新起课清除打字机与光点残留",
+        await page.evaluate("return document.getElementById('liuren-result').innerHTML === '' && document.querySelectorAll('#liuren-result .typewriter-skip').length === 0 && !document.querySelector('#liuren-wheel .wheel-tracer.is-visible') && !document.getElementById('liuren-step-question').hidden;"));
     }
   },
   {
@@ -257,8 +302,16 @@ const scenarios = [
       check("六爻进入摇卦步骤",
         await page.evaluate("return !document.getElementById('liuyao-step-cast').hidden;"));
 
+      await page.evaluate("document.getElementById('liuyao-cast-button').click(); return true;");
+      await sleep(160);
+      check("六爻铜钱进入 3D 抛掷",
+        await page.evaluate("return document.querySelectorAll('#liuyao-coin-stage .coin-slot').length === 3 && document.getElementById('liuyao-coin-stage').classList.contains('is-tossing');"));
+      await sleep(1700);
+      check("六爻铜钱落地并生成一爻",
+        await page.evaluate("return document.getElementById('liuyao-count').textContent === '1' && document.getElementById('liuyao-coin-stage').classList.contains('is-landed');"));
+
       await page.evaluate("document.getElementById('liuyao-auto').click(); return true;");
-      await sleep(2500);
+      await sleep(600);
       check("六爻已摇满六爻",
         await page.evaluate("return document.getElementById('liuyao-count').textContent === '6';"));
 
@@ -266,6 +319,15 @@ const scenarios = [
       await sleep(300);
       check("六爻本卦与变卦已展示",
         await page.evaluate("return document.querySelectorAll('#liuyao-result .hexagram-reading-card').length >= 2;"));
+      check("六爻综合解卦启用打字机",
+        await page.evaluate("return !!document.querySelector('#liuyao-result .typewriter-skip') && !document.querySelector('#liuyao-result .typewriter-skip').hidden;"));
+      await page.evaluate(`
+        var skip = document.querySelector('#liuyao-result .typewriter-skip');
+        if (skip) { skip.click(); }
+        return true;`);
+      await sleep(120);
+      check("六爻跳过打字后全文显示",
+        await page.evaluate("var b = document.querySelector('#liuyao-result [data-typewriter-body]'); return !!b && b.textContent.length > 80 && document.querySelector('#liuyao-result .typewriter-skip').hidden;"));
 
       check("六亲六神装卦表已生成",
         await page.evaluate("return document.querySelectorAll('#liuyao-result .chart-card').length === 2;"),
@@ -303,6 +365,11 @@ const scenarios = [
       check("六爻记录已写入 localStorage",
         liuyao.length === 1 && Array.isArray(liuyao[0].result.lines),
         "共 " + stored.length + " 条");
+
+      await page.evaluate("document.getElementById('liuyao-restart').click(); return true;");
+      await sleep(260);
+      check("六爻重新起卦清除铜钱与打字机残留",
+        await page.evaluate("var stage = document.getElementById('liuyao-coin-stage'); return document.getElementById('liuyao-count').textContent === '0' && !stage.classList.contains('is-tossing') && !stage.classList.contains('is-landed') && document.querySelectorAll('#liuyao-result .typewriter-skip').length === 0;"));
     }
   },
   {

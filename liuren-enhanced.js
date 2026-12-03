@@ -45,6 +45,7 @@
     result: null,
     saved: false,
     revealTimers: [],
+    animationToken: 0,
     step: "question"
   };
 
@@ -414,7 +415,82 @@
     };
   }
 
-  function renderWheel(activeIndex) {
+  function wheelNode(index) {
+    return elements.wheel.querySelector('[data-liuren-palace="' + index + '"]');
+  }
+
+  function ensureWheelOrbit() {
+    let orbit = elements.wheel.querySelector(".wheel-orbit");
+    if (!orbit) {
+      orbit = document.createElement("span");
+      orbit.className = "wheel-orbit";
+      orbit.setAttribute("aria-hidden", "true");
+      orbit.innerHTML = '<i class="wheel-tracer"></i>';
+      elements.wheel.appendChild(orbit);
+    }
+    return orbit;
+  }
+
+  function placeTracer(index) {
+    const orbit = ensureWheelOrbit();
+    const tracer = orbit.querySelector(".wheel-tracer");
+    orbit.style.transition = "none";
+    orbit.style.transform = "rotate(" + (index * 60) + "deg)";
+    void orbit.offsetWidth;
+    orbit.style.transition = "";
+    if (tracer) {
+      tracer.classList.add("is-visible");
+    }
+  }
+
+  function moveTracer(index, duration) {
+    const orbit = ensureWheelOrbit();
+    const tracer = orbit.querySelector(".wheel-tracer");
+    orbit.style.transitionDuration = Math.max(35, duration || 90) + "ms";
+    orbit.style.transform = "rotate(" + (index * 60) + "deg)";
+    if (tracer) {
+      tracer.classList.add("is-visible");
+    }
+  }
+
+  function hideTracer() {
+    const orbit = elements.wheel.querySelector(".wheel-orbit");
+    if (!orbit) {
+      return;
+    }
+    const tracer = orbit.querySelector(".wheel-tracer");
+    if (tracer) {
+      tracer.classList.remove("is-visible");
+    }
+  }
+
+  function clearWheelCurrent() {
+    elements.wheel.querySelectorAll(".palace-node.is-current").forEach(function (node) {
+      node.classList.remove("is-current");
+    });
+  }
+
+  function setWheelCurrent(index) {
+    clearWheelCurrent();
+    const node = wheelNode(index);
+    if (node) {
+      node.classList.add("is-current");
+    }
+  }
+
+  function markWheelResult(index) {
+    const node = wheelNode(index);
+    if (!node) {
+      return;
+    }
+    node.classList.add("is-visited", "is-result", "is-settled");
+    node.classList.remove("is-current");
+    window.setTimeout(function () {
+      node.classList.remove("is-settled");
+    }, 720);
+  }
+
+  function renderWheel() {
     elements.wheel.querySelectorAll(".palace-node").forEach(function (node) {
       node.remove();
     });
@@ -431,14 +507,8 @@
       elements.wheel.appendChild(node);
     });
 
-    if (state.calculation) {
-      const visited = new Set(state.calculation.indices);
-      elements.wheel.querySelectorAll(".palace-node").forEach(function (node) {
-        const index = Number(node.dataset.liurenPalace);
-        node.classList.toggle("is-visited", visited.has(index));
-        node.classList.toggle("is-current", index === activeIndex);
-      });
-    }
+    ensureWheelOrbit();
+    hideTracer();
   }
 
   function renderPath() {
@@ -449,7 +519,7 @@
     elements.path.innerHTML = state.calculation.steps.map(function (step, index) {
       const palace = palaces[step.resultIndex];
       return [
-        '<div class="path-item">',
+        '<div class="path-item is-pending" data-path-item="' + index + '">',
         "<span>" + escapeHtml(palace.symbol) + "</span>",
         "<div><b>" + escapeHtml(["起因", "过程", "结果"][index] + " · " + palace.name) + "</b>",
         "<small>" + escapeHtml(step.valueLabel + " · " + palace.keywords.slice(0, 2).join("、")) + "</small></div>",
@@ -458,18 +528,101 @@
     }).join("");
   }
 
+  function revealPathItem(index) {
+    const item = elements.path.querySelector('[data-path-item="' + index + '"]');
+    if (!item) {
+      return;
+    }
+    item.classList.remove("is-pending");
+    item.classList.add("is-revealed");
+  }
+
+  function revealStep(index) {
+    const step = elements.calculationDetail.querySelector('[data-calculation-step="' + index + '"]');
+    if (step) {
+      step.classList.add("is-revealed");
+    }
+  }
+
   function revealCalculation() {
+    state.animationToken += 1;
     state.revealTimers.forEach(window.clearTimeout);
     state.revealTimers = [];
     elements.calculationDetail.querySelectorAll(".calculation-step").forEach(function (step) {
       step.classList.add("is-revealed");
     });
+    elements.path.querySelectorAll(".path-item").forEach(function (item) {
+      item.classList.remove("is-pending");
+      item.classList.add("is-revealed");
+    });
+    if (state.calculation) {
+      state.calculation.indices.forEach(function (index) {
+        const node = wheelNode(index);
+        if (node) {
+          node.classList.add("is-visited", "is-result");
+          node.classList.remove("is-current");
+        }
+      });
+    }
+    hideTracer();
     elements.resultButton.disabled = false;
     elements.calculateStatus.textContent = "三宫计算完成。请查看每一步的落宫结果，再进入综合解读。";
   }
 
+  function handleWheelEvent(event) {
+    if (!state.calculation) {
+      return;
+    }
+    if (event.type === "done") {
+      revealCalculation();
+      return;
+    }
+    const step = state.calculation.steps[event.stepIndex];
+    if (!step) {
+      return;
+    }
+
+    if (event.type === "start") {
+      placeTracer(step.fromIndex);
+      setWheelCurrent(step.fromIndex);
+      playSound("tick");
+      return;
+    }
+
+    if (event.type === "hop") {
+      const target = (step.fromIndex + event.hop - 1) % 6;
+      moveTracer(target, Math.max(40, event.hopDelay * 0.85));
+      clearWheelCurrent();
+      const node = wheelNode(target);
+      if (node) {
+        node.classList.add("is-current", "is-trail");
+      }
+      const tickEvery = Math.max(1, Math.ceil(step.count / 7));
+      if (event.hop === step.count || event.hop % tickEvery === 0) {
+        playSound("tick");
+      }
+      return;
+    }
+
+    if (event.type === "settle") {
+      moveTracer(step.resultIndex, 130);
+      clearWheelCurrent();
+      markWheelResult(step.resultIndex);
+      revealPathItem(event.stepIndex);
+      revealStep(event.stepIndex);
+      elements.calculateStatus.textContent = "第 " + (event.stepIndex + 1) + " 宫已落定：" +
+        palaces[step.resultIndex].name + "。";
+      playSound("palace");
+    }
+  }
+
   function renderCalculation() {
-    renderWheel(state.calculation.indices[2]);
+    state.revealTimers.forEach(window.clearTimeout);
+    state.revealTimers = [];
+    const token = state.animationToken + 1;
+    state.animationToken = token;
+
+    renderWheel();
     renderPath();
     elements.calculationDetail.innerHTML = state.calculation.steps.map(function (step, index) {
       return [
@@ -491,16 +644,37 @@
       revealCalculation();
       return;
     }
-    state.revealTimers = state.calculation.steps.map(function (_, index) {
-      return window.setTimeout(function () {
-        const step = elements.calculationDetail.querySelector('[data-calculation-step="' + index + '"]');
-        if (step) {
-          step.classList.add("is-revealed");
-        }
-        playSound("palace");
-      }, index * 180);
+
+    const schedule = [];
+    let time = 0;
+    state.calculation.steps.forEach(function (step, index) {
+      const hopCount = Math.max(1, step.count);
+      const hopDelay = clamp(Math.round(600 / hopCount), 30, 110);
+      schedule.push({ type: "start", stepIndex: index, time: time });
+      time += 140;
+      for (let hop = 1; hop <= hopCount; hop += 1) {
+        schedule.push({
+          type: "hop",
+          stepIndex: index,
+          hop: hop,
+          hopDelay: hopDelay,
+          time: time
+        });
+        time += hopDelay;
+      }
+      schedule.push({ type: "settle", stepIndex: index, time: time });
+      time += 480;
     });
-    state.revealTimers.push(window.setTimeout(revealCalculation, state.calculation.steps.length * 180));
+    schedule.push({ type: "done", time: time + 60 });
+
+    state.revealTimers = schedule.map(function (event) {
+      return window.setTimeout(function () {
+        if (token !== state.animationToken) {
+          return;
+        }
+        handleWheelEvent(event);
+      }, event.time);
+    });
   }
 
   function startCalculation() {
@@ -533,8 +707,8 @@
     elements.calculateTitle.textContent = state.calculation.methodLabel + "计算过程";
     elements.calculateStatus.textContent = "正在展示三步落宫计算。";
     playSound("wheel");
-    renderCalculation();
     setStep("calculate");
+    renderCalculation();
   }
 
   function palaceData(palace) {
@@ -659,11 +833,30 @@
         result.palaces.map(palaceCardMarkup).join("") + "</div></section>",
       '<section class="result-section"><h4>起课计算过程</h4><div class="calculation-step-list">' +
         calculationHistoryMarkup(result) + "</div></section>",
-      '<section class="result-section"><h4>综合解读</h4>' + result.summary.map(function (paragraph) {
-        return "<p>" + escapeHtml(paragraph) + "</p>";
-      }).join("") + "</section>",
+      '<section class="result-section typewriter-section">' +
+        '<div class="typewriter-head"><h4>综合解读</h4>' +
+        '<button class="text-button typewriter-skip" type="button" hidden>跳过打字</button></div>' +
+        '<div class="typewriter-body" data-typewriter-body>' +
+        result.summary.map(function (paragraph) {
+          return "<p>" + escapeHtml(paragraph) + "</p>";
+        }).join("") + "</div></section>",
       '<section class="result-section"><h4>组合提示</h4><p>' + escapeHtml(result.combination) + "</p></section>"
     ].join("");
+  }
+
+  function startSummaryTypewriter() {
+    if (!window.Typewriter) {
+      return;
+    }
+    const body = elements.result.querySelector("[data-typewriter-body]");
+    const skip = elements.result.querySelector(".typewriter-skip");
+    if (!body) {
+      return;
+    }
+    window.Typewriter.play(body, {
+      skipButton: skip,
+      paragraphDelay: 160
+    });
   }
 
   function showResult() {
@@ -677,6 +870,7 @@
     elements.save.textContent = "保存本次记录";
     renderResult();
     setStep("result");
+    startSummaryTypewriter();
   }
 
   function saveResult() {
@@ -757,8 +951,15 @@
   }
 
   function resetFlow() {
+    state.animationToken += 1;
     state.revealTimers.forEach(window.clearTimeout);
     state.revealTimers = [];
+    if (window.Typewriter) {
+      const typewriterBody = elements.result.querySelector("[data-typewriter-body]");
+      if (typewriterBody) {
+        window.Typewriter.cancel(typewriterBody);
+      }
+    }
     state.method = "";
     state.calculation = null;
     state.result = null;
@@ -770,8 +971,9 @@
     elements.save.disabled = false;
     elements.save.textContent = "保存本次记录";
     elements.calculationDetail.innerHTML = "";
+    elements.result.innerHTML = "";
     elements.path.innerHTML = '<div class="path-placeholder">尚未起课</div>';
-    renderWheel(-1);
+    renderWheel();
     renderMethodSelection();
     setStep("question");
   }
@@ -909,7 +1111,7 @@
     renderHourOptions();
     renderTypes();
     renderExamples();
-    renderWheel(-1);
+    renderWheel();
     renderPath();
     resetFlow();
     bind();

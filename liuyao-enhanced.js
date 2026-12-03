@@ -32,6 +32,9 @@
     pending: null,
     busy: false,
     timer: null,
+    convertTimer: null,
+    coinTimers: [],
+    landed: false,
     skipAnimations: false,
     result: null,
     saved: false,
@@ -175,18 +178,85 @@
     };
   }
 
-  function renderCoinVisual(result) {
-    Array.from(elements.coinStage.children).forEach(function (coin, index) {
-      const isBack = result.coins[index] === "背";
-      coin.className = "coin coin-" + (index + 1) + (isBack ? " is-yang" : " is-yin");
-      coin.textContent = result.coins[index];
-    });
+  const COIN_VARIANTS = [
+    { lift: "88%", midX: 230, midY: 430, lateX: 540, lateY: 1040, wobble: 16, duration: 880, delay: 0 },
+    { lift: "72%", midX: 300, midY: 520, lateX: 620, lateY: 1180, wobble: -22, duration: 960, delay: 80 },
+    { lift: "94%", midX: 190, midY: 380, lateX: 470, lateY: 980, wobble: 12, duration: 840, delay: 150 }
+  ];
+
+  const COIN_PROPS = [
+    "--lift", "--mid-x", "--mid-y", "--late-x", "--late-y",
+    "--wobble", "--end-y", "--duration", "--delay"
+  ];
+
+  function ensureCoinMarkup() {
+    if (elements.coinStage.querySelector(".coin-slot")) {
+      return;
+    }
+    elements.coinStage.innerHTML = [1, 2, 3].map(function (index) {
+      return [
+        '<div class="coin-slot coin-slot-' + index + '">',
+        '<span class="coin-shadow" aria-hidden="true"></span>',
+        '<div class="coin coin-' + index + '">',
+        '<span class="coin-face coin-face-front"><b>字</b></span>',
+        '<span class="coin-face coin-face-back"><b>背</b></span>',
+        "</div>",
+        "</div>"
+      ].join("");
+    }).join("");
+  }
+
+  function coinSlots() {
+    return Array.from(elements.coinStage.querySelectorAll(".coin-slot"));
   }
 
   function resetCoinVisual() {
-    Array.from(elements.coinStage.children).forEach(function (coin, index) {
-      coin.className = "coin coin-" + (index + 1);
-      coin.textContent = ["背", "字", "背"][index];
+    ensureCoinMarkup();
+    state.coinTimers.forEach(window.clearTimeout);
+    state.coinTimers = [];
+    state.landed = false;
+    elements.coinStage.classList.remove("is-tossing", "is-landed");
+    coinSlots().forEach(function (slot) {
+      slot.classList.remove("is-landed");
+      COIN_PROPS.forEach(function (property) {
+        slot.style.removeProperty(property);
+      });
+    });
+  }
+
+  function prepareCoinVisual(result) {
+    resetCoinVisual();
+    let maxEnd = 0;
+    coinSlots().forEach(function (slot, index) {
+      const variant = COIN_VARIANTS[index] || COIN_VARIANTS[0];
+      const endY = result.coins[index] === "背" ? 1620 : 1440;
+      slot.style.setProperty("--lift", variant.lift);
+      slot.style.setProperty("--mid-x", variant.midX + "deg");
+      slot.style.setProperty("--mid-y", variant.midY + "deg");
+      slot.style.setProperty("--late-x", variant.lateX + "deg");
+      slot.style.setProperty("--late-y", variant.lateY + "deg");
+      slot.style.setProperty("--wobble", variant.wobble + "deg");
+      slot.style.setProperty("--end-y", endY + "deg");
+      slot.style.setProperty("--duration", variant.duration + "ms");
+      slot.style.setProperty("--delay", variant.delay + "ms");
+      slot.classList.remove("is-landed");
+      maxEnd = Math.max(maxEnd, variant.delay + variant.duration);
+      state.coinTimers.push(window.setTimeout(function () {
+        slot.classList.add("is-landed");
+      }, variant.delay + variant.duration));
+    });
+    void elements.coinStage.offsetWidth;
+    elements.coinStage.classList.add("is-tossing");
+    return maxEnd;
+  }
+
+  function applyCoinLanding() {
+    state.coinTimers.forEach(window.clearTimeout);
+    state.coinTimers = [];
+    elements.coinStage.classList.remove("is-tossing");
+    elements.coinStage.classList.add("is-landed");
+    coinSlots().forEach(function (slot) {
+      slot.classList.add("is-landed");
     });
   }
 
@@ -258,14 +328,37 @@
     }
   }
 
+  function landCoins(result) {
+    if (state.landed) {
+      return;
+    }
+    state.landed = true;
+    window.clearTimeout(state.timer);
+    state.timer = null;
+    applyCoinLanding();
+    playSound("coin");
+    elements.castStatus.textContent = "铜钱落定，正在转化为爻象……";
+    elements.castSummary.textContent = "铜钱落定：" + result.coins.join(" · ");
+    const delay = reducedMotion() || state.skipAnimations ? 40 : 420;
+    state.convertTimer = window.setTimeout(finishPending, delay);
+  }
+
   function finishPending() {
     if (!state.pending) {
       return;
     }
     window.clearTimeout(state.timer);
+    window.clearTimeout(state.convertTimer);
+    state.timer = null;
+    state.convertTimer = null;
     const pending = state.pending;
+    if (!state.landed) {
+      state.landed = true;
+      applyCoinLanding();
+    }
     state.pending = null;
     state.busy = false;
+    state.landed = false;
     state.lines.push({
       coins: pending.coins.slice(),
       backs: pending.backs,
@@ -273,7 +366,6 @@
       yang: pending.yang,
       changing: pending.changing
     });
-    elements.coinStage.classList.remove("is-tossing");
     renderStack(state.lines.length - 1);
     renderCoinResults();
     updateCastControls();
@@ -296,19 +388,19 @@
     const result = tossThreeCoins();
     state.pending = result;
     state.busy = true;
-    playSound("coin");
-    renderCoinVisual(result);
-    elements.coinStage.classList.remove("is-tossing");
-    void elements.coinStage.offsetWidth;
-    elements.coinStage.classList.add("is-tossing");
+    state.landed = false;
     elements.castButton.disabled = true;
     elements.auto.disabled = true;
     elements.castStatus.textContent = "第 " + (state.lines.length + 1) +
-      " 爻铜钱已落，正在记录爻象。";
-    elements.castSummary.textContent = "铜钱结果：" + result.coins.join(" · ");
+      " 爻：铜钱离手，正在空中翻转……";
+    elements.castSummary.textContent = "铜钱在空中翻转……";
+    playSound("tick");
 
-    const duration = reducedMotion() || state.skipAnimations ? 60 : 680;
-    state.timer = window.setTimeout(finishPending, duration);
+    const maxEnd = prepareCoinVisual(result);
+    const fast = reducedMotion() || state.skipAnimations;
+    state.timer = window.setTimeout(function () {
+      landCoins(result);
+    }, fast ? 40 : maxEnd + 60);
   }
 
   function skipAnimation() {
@@ -616,15 +708,34 @@
           return yaoRowMarkup(line, index, -1);
         }).join("") + "</div></section>",
       chartSectionMarkup(result.chart, originalPattern, changedPattern, result.changingIndexes),
-      '<section class="result-section"><h4>综合解卦</h4>' + result.summary.map(function (paragraph) {
-        return "<p>" + escapeHtml(paragraph) + "</p>";
-      }).join("") + "</section>",
+      '<section class="result-section typewriter-section">' +
+        '<div class="typewriter-head"><h4>综合解卦</h4>' +
+        '<button class="text-button typewriter-skip" type="button" hidden>跳过打字</button></div>' +
+        '<div class="typewriter-body" data-typewriter-body>' +
+        result.summary.map(function (paragraph) {
+          return "<p>" + escapeHtml(paragraph) + "</p>";
+        }).join("") + "</div></section>",
       '<section class="result-section"><h4>六十四卦域别简读</h4><div class="domain-reading-grid">' +
         domainGridMarkup(result.originalDomainReadings) + "</div></section>",
       '<p class="liuyao-disclaimer">六爻排盘为简化版：已含六亲、六神与世应，未实现月建日辰旺衰、用神取用与神煞体系；仅供娱乐与自我反思。</p>'
     ].join("");
 
     elements.result.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+  }
+
+  function startSummaryTypewriter() {
+    if (!window.Typewriter) {
+      return;
+    }
+    const body = elements.result.querySelector("[data-typewriter-body]");
+    const skip = elements.result.querySelector(".typewriter-skip");
+    if (!body) {
+      return;
+    }
+    window.Typewriter.play(body, {
+      skipButton: skip,
+      paragraphDelay: 160
+    });
   }
 
   function showResult() {
@@ -638,6 +749,7 @@
     elements.save.textContent = "保存本次记录";
     renderResult();
     setStep("result");
+    startSummaryTypewriter();
   }
 
   function saveResult() {
@@ -730,9 +842,19 @@
     state.revealTimers.forEach(window.clearTimeout);
     state.revealTimers = [];
     window.clearTimeout(state.timer);
+    window.clearTimeout(state.convertTimer);
+    state.timer = null;
+    state.convertTimer = null;
+    if (window.Typewriter) {
+      const typewriterBody = elements.result.querySelector("[data-typewriter-body]");
+      if (typewriterBody) {
+        window.Typewriter.cancel(typewriterBody);
+      }
+    }
     state.lines = [];
     state.pending = null;
     state.busy = false;
+    state.landed = false;
     state.result = null;
     state.saved = false;
     elements.castSummary.textContent = "尚未摇卦";

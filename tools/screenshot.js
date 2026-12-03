@@ -131,6 +131,35 @@ async function connect(url) {
       console.log("已保存 tools/screenshots/liuyao-chart-mobile.png");
     }
 
+    if (target === "tarot-summary") {
+      await page.evaluate(`
+        document.getElementById('start-reading').click();
+        var input = document.getElementById('question-input');
+        input.value = '我该如何理解当前的工作机会？';
+        input.dispatchEvent(new Event('input', {bubbles:true}));
+        document.getElementById('question-next').click();
+        document.getElementById('spread-next').click();
+        document.getElementById('shuffle-button').click();
+        return true;`);
+      await sleep(1300);
+      await page.evaluate("document.getElementById('cut-button').click(); return true;");
+      await sleep(1300);
+      await page.evaluate("document.getElementById('merge-deck-button').click(); return true;");
+      await sleep(1300);
+      await page.evaluate("document.getElementById('to-draw-button').click(); return true;");
+      await sleep(350);
+      await page.evaluate("document.querySelector('#fan-deck [data-fan-index]').click(); return true;");
+      await sleep(1300);
+      await page.evaluate("document.getElementById('start-reveal').click(); return true;");
+      await sleep(350);
+      await page.evaluate("document.querySelector('#draw-grid [data-card-index]').click(); return true;");
+      await sleep(1700);
+      await page.evaluate("document.getElementById('reading-cta').click(); return true;");
+      await sleep(800);
+      await page.shot(path.join(outDir, "tarot-summary.png"));
+      console.log("已保存 tools/screenshots/tarot-summary.png");
+    }
+
     if (target === "liuren") {
       await page.evaluate(`
         window.ExtraDivination.activateModule('liuren');
@@ -147,11 +176,170 @@ async function connect(url) {
         three.value='26'; three.dispatchEvent(new Event('input',{bubbles:true}));
         document.getElementById('liuren-calculate').click();
         return true;`);
-      await sleep(1500);
+      await sleep(520);
+      await page.evaluate("document.getElementById('liuren-skip').click(); return true;");
+      await sleep(180);
       await page.evaluate("document.getElementById('liuren-result-button').click(); return true;");
-      await sleep(600);
+      await sleep(900);
       await page.shot(path.join(outDir, "liuren-result.png"));
       console.log("已保存 tools/screenshots/liuren-result.png");
+    }
+
+    if (target === "liuren-wheel") {
+      await page.evaluate(`
+        window.ExtraDivination.activateModule('liuren');
+        var q = document.getElementById('liuren-question');
+        q.value = '这次工作变动是否值得推进？';
+        q.dispatchEvent(new Event('input', {bubbles:true}));
+        document.getElementById('liuren-question-next').click();
+        document.querySelector('[data-liuren-method="number"]').click();
+        var one = document.getElementById('liuren-number-one');
+        var two = document.getElementById('liuren-number-two');
+        var three = document.getElementById('liuren-number-three');
+        one.value='8'; one.dispatchEvent(new Event('input',{bubbles:true}));
+        two.value='17'; two.dispatchEvent(new Event('input',{bubbles:true}));
+        three.value='26'; three.dispatchEvent(new Event('input',{bubbles:true}));
+        document.getElementById('liuren-calculate').click();
+        return true;`);
+      await sleep(760);
+      await page.shot(path.join(outDir, "liuren-wheel.png"));
+      console.log("已保存 tools/screenshots/liuren-wheel.png");
+    }
+
+    if (target === "liuren-wheel-final") {
+      await page.evaluate(`
+        window.ExtraDivination.activateModule('liuren');
+        var q = document.getElementById('liuren-question');
+        q.value = '这次工作变动是否值得推进？';
+        q.dispatchEvent(new Event('input', {bubbles:true}));
+        document.getElementById('liuren-question-next').click();
+        document.querySelector('[data-liuren-method="number"]').click();
+        var one = document.getElementById('liuren-number-one');
+        var two = document.getElementById('liuren-number-two');
+        var three = document.getElementById('liuren-number-three');
+        one.value='8'; one.dispatchEvent(new Event('input',{bubbles:true}));
+        two.value='17'; two.dispatchEvent(new Event('input',{bubbles:true}));
+        three.value='26'; three.dispatchEvent(new Event('input',{bubbles:true}));
+        document.getElementById('liuren-calculate').click();
+        return true;`);
+      await sleep(4300);
+      await page.shot(path.join(outDir, "liuren-wheel-final.png"));
+      console.log("已保存 tools/screenshots/liuren-wheel-final.png");
+    }
+
+    if (target === "liuyao-coins") {
+      await page.evaluate(`
+        window.ExtraDivination.activateModule('liuyao');
+        var q = document.getElementById('liuyao-question');
+        q.value = '这次合作能否顺利推进？';
+        q.dispatchEvent(new Event('input', {bubbles:true}));
+        document.getElementById('liuyao-question-next').click();
+        document.getElementById('liuyao-cast-button').click();
+        return true;`);
+      await sleep(430);
+      await page.shot(path.join(outDir, "liuyao-coins.png"));
+      console.log("已保存 tools/screenshots/liuyao-coins.png");
+    }
+
+    if (target === "liuyao-landed") {
+      await page.evaluate(`
+        window.ExtraDivination.activateModule('liuyao');
+        var q = document.getElementById('liuyao-question');
+        q.value = '这次合作能否顺利推进？';
+        q.dispatchEvent(new Event('input', {bubbles:true}));
+        document.getElementById('liuyao-question-next').click();
+        document.getElementById('liuyao-cast-button').click();
+        return true;`);
+      await sleep(1400);
+      await page.shot(path.join(outDir, "liuyao-landed.png"));
+      console.log("已保存 tools/screenshots/liuyao-landed.png");
+    }
+
+    if (target === "liuren-wheel-mobile") {
+      await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+      await page.evaluate(`
+        window.ExtraDivination.activateModule('liuren');
+        var q = document.getElementById('liuren-question');
+        q.value = '这次工作变动是否值得推进？';
+        q.dispatchEvent(new Event('input', {bubbles:true}));
+        document.getElementById('liuren-question-next').click();
+        document.querySelector('[data-liuren-method="number"]').click();
+        var one = document.getElementById('liuren-number-one');
+        var two = document.getElementById('liuren-number-two');
+        var three = document.getElementById('liuren-number-three');
+        one.value='8'; one.dispatchEvent(new Event('input',{bubbles:true}));
+        two.value='17'; two.dispatchEvent(new Event('input',{bubbles:true}));
+        three.value='26'; three.dispatchEvent(new Event('input',{bubbles:true}));
+        document.getElementById('liuren-calculate').click();
+        return true;`);
+      await sleep(760);
+      await page.shot(path.join(outDir, "liuren-wheel-mobile.png"));
+      console.log("已保存 tools/screenshots/liuren-wheel-mobile.png");
+    }
+
+    if (target === "liuyao-coins-mobile") {
+      await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+      await page.evaluate(`
+        window.ExtraDivination.activateModule('liuyao');
+        var q = document.getElementById('liuyao-question');
+        q.value = '这次合作能否顺利推进？';
+        q.dispatchEvent(new Event('input', {bubbles:true}));
+        document.getElementById('liuyao-question-next').click();
+        document.getElementById('liuyao-cast-button').click();
+        return true;`);
+      await sleep(430);
+      await page.shot(path.join(outDir, "liuyao-coins-mobile.png"));
+      console.log("已保存 tools/screenshots/liuyao-coins-mobile.png");
+    }
+
+    if (target === "liuyao-all-char") {
+      await page.evaluate(`
+        window.ExtraDivination.activateModule('liuyao');
+        var q = document.getElementById('liuyao-question');
+        q.value = '这次合作能否顺利推进？';
+        q.dispatchEvent(new Event('input', {bubbles:true}));
+        document.getElementById('liuyao-question-next').click();
+        Math.random = function () { return 0.9; };
+        document.getElementById('liuyao-cast-button').click();
+        return true;`);
+      await sleep(1400);
+      await page.shot(path.join(outDir, "liuyao-all-char.png"));
+      console.log("已保存 tools/screenshots/liuyao-all-char.png");
+    }
+
+    if (target === "liuyao-all-back") {
+      await page.evaluate(`
+        window.ExtraDivination.activateModule('liuyao');
+        var q = document.getElementById('liuyao-question');
+        q.value = '这次合作能否顺利推进？';
+        q.dispatchEvent(new Event('input', {bubbles:true}));
+        document.getElementById('liuyao-question-next').click();
+        Math.random = function () { return 0.1; };
+        document.getElementById('liuyao-cast-button').click();
+        return true;`);
+      await sleep(1400);
+      await page.shot(path.join(outDir, "liuyao-all-back.png"));
+      console.log("已保存 tools/screenshots/liuyao-all-back.png");
+    }
+
+    if (target === "liuyao-summary") {
+      await page.evaluate(`
+        window.ExtraDivination.activateModule('liuyao');
+        var q = document.getElementById('liuyao-question');
+        q.value = '这次合作能否顺利推进？';
+        q.dispatchEvent(new Event('input', {bubbles:true}));
+        document.getElementById('liuyao-question-next').click();
+        document.getElementById('liuyao-auto').click();
+        document.getElementById('liuyao-result-button').click();
+        return true;`);
+      await sleep(700);
+      await page.evaluate(`
+        var el = document.querySelector('#liuyao-result .typewriter-section');
+        if (el) { el.scrollIntoView({block:'start'}); }
+        return true;`);
+      await sleep(200);
+      await page.shot(path.join(outDir, "liuyao-summary.png"));
+      console.log("已保存 tools/screenshots/liuyao-summary.png");
     }
   } finally {
     if (page) page.close();
