@@ -104,7 +104,7 @@
   position: relative;
   display: grid;
   width: clamp(86px, 18vw, 128px);
-  min-height: 186px;
+  min-height: 150px;
   place-items: center;
   border: 0;
   padding: 0;
@@ -119,12 +119,12 @@
   top: 10px;
   left: 50%;
   width: clamp(72px, 14vw, 102px);
-  height: clamp(126px, 24vw, 174px);
+  aspect-ratio: 1;
   border: 1px solid rgba(215, 180, 106, 0.48);
   border-radius: 7px;
   background:
-    repeating-linear-gradient(180deg, transparent 0 4px, rgba(215, 180, 106, 0.07) 4px 6px),
-    #11142a;
+    linear-gradient(180deg, rgba(8, 10, 24, 0.18), rgba(8, 10, 24, 0.46)),
+    url("cards/back_sun_moon.webp") center / cover no-repeat;
   box-shadow:
     3px 4px 0 #0b0e1e,
     6px 8px 0 #11152b,
@@ -135,14 +135,12 @@
 }
 
 .cut-pile-stack::after {
-  content: "✦";
+  content: "";
   position: absolute;
-  inset: 8px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(215, 180, 106, 0.22);
+  inset: 6px;
+  border: 1px solid rgba(215, 180, 106, 0.3);
   border-radius: 4px;
-  color: var(--gold);
+  pointer-events: none;
 }
 
 .cut-pile b {
@@ -222,7 +220,7 @@
 
 /* Fan of unselected cards. */
 .fan-area {
-  margin: 12px 0 34px;
+  margin: 4px 0 16px;
   animation: fan-area-in 480ms ease both;
 }
 
@@ -249,18 +247,15 @@
 }
 
 .fan-zone {
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 38px 20px 28px;
-  scrollbar-color: rgba(215, 180, 106, 0.35) transparent;
-  scrollbar-width: thin;
-  touch-action: pan-x;
+  overflow: visible;
+  padding: 16px 0 8px;
+  touch-action: manipulation;
 }
 
 .fan-deck {
   position: relative;
-  width: max(1500px, calc(100% - 30px));
-  height: 164px;
+  width: 100%;
+  height: 120px;
   margin: 0 auto;
   transform-style: preserve-3d;
 }
@@ -270,12 +265,12 @@
   bottom: 0;
   left: 50%;
   width: 66px;
-  height: 108px;
+  height: 66px;
   border: 0;
   padding: 0;
   background: transparent;
   transform: translateX(calc(-50% + var(--fan-x))) translateY(var(--fan-y)) rotate(var(--fan-angle));
-  transform-origin: 50% 118%;
+  transform-origin: 50% 160%;
   transition: transform 220ms cubic-bezier(0.2, 0.72, 0.28, 1), opacity 220ms ease, filter 220ms ease;
   will-change: transform;
 }
@@ -284,20 +279,20 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 6px;
+  border-radius: 5px;
 }
 
 .fan-card .card-back-center {
-  width: 38px;
-  height: 38px;
-  font-size: 16px;
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
 }
 
 .fan-card:hover,
 .fan-card:focus-visible,
 .fan-card:active {
   z-index: 500 !important;
-  transform: translateX(calc(-50% + var(--fan-x))) translateY(calc(var(--fan-y) - 22px)) rotate(var(--fan-angle)) scale(1.08);
+  transform: translateX(calc(-50% + var(--fan-x))) translateY(calc(var(--fan-y) - 18px)) rotate(var(--fan-angle)) scale(1.12);
   filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.46)) drop-shadow(0 0 12px rgba(215, 180, 106, 0.32));
 }
 
@@ -341,7 +336,7 @@
 .card-slot.is-empty .empty-slot {
   display: grid;
   width: 100%;
-  aspect-ratio: 0.61;
+  aspect-ratio: 1;
   place-items: center;
   border: 1px dashed rgba(215, 180, 106, 0.25);
   border-radius: 8px;
@@ -397,23 +392,24 @@
   }
 
   .cut-pile {
-    min-height: 160px;
+    min-height: 138px;
   }
 
   .fan-zone {
     margin-right: -12px;
     margin-left: -12px;
-    padding-right: 12px;
-    padding-left: 12px;
+    padding-right: 0;
+    padding-left: 0;
   }
 
   .fan-deck {
-    width: 1880px;
+    width: 100%;
+    height: 124px;
   }
 
   .fan-card {
-    width: 60px;
-    height: 98px;
+    width: 56px;
+    height: 56px;
   }
 
   .draw-toolbar .draw-copy p {
@@ -427,13 +423,13 @@
   }
 
   .fan-deck {
-    width: 1960px;
-    height: 150px;
+    width: 100%;
+    height: 112px;
   }
 
   .fan-card {
-    width: 56px;
-    height: 92px;
+    width: 50px;
+    height: 50px;
   }
 
   .draw-grid[data-count="3"],

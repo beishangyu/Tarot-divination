@@ -18,6 +18,8 @@ const MIME = {
   ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".ico": "image/x-icon",
+  ".png": "image/png",
+  ".webp": "image/webp",
   ".json": "application/json; charset=utf-8"
 };
 
@@ -159,6 +161,13 @@ const scenarios = [
       await sleep(300);
       check("塔罗扇形牌阵已展开",
         await page.evaluate("return document.querySelectorAll('#fan-deck [data-fan-index]').length > 0;"));
+      check("塔罗扇形牌阵适配单屏宽度",
+        await page.evaluate(`
+          var cards = document.querySelectorAll('#fan-deck [data-fan-index]');
+          var first = cards[0].getBoundingClientRect();
+          var last = cards[cards.length - 1].getBoundingClientRect();
+          return first.left >= -1 && last.right <= window.innerWidth + 1 &&
+            document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;`));
 
       await page.evaluate(`
         var card = document.querySelector('#fan-deck [data-fan-index]');
@@ -174,6 +183,11 @@ const scenarios = [
       await sleep(1600);
       check("塔罗翻牌完成",
         await page.evaluate("return !document.getElementById('reading-cta').hidden;"));
+      check("塔罗牌面贴图已载入",
+        await page.evaluate(`
+          var img = document.querySelector('#draw-grid .card-art');
+          return !!img && img.complete && img.naturalWidth > 0 &&
+            img.getAttribute('src').indexOf('cards/') === 0;`));
       await page.evaluate("document.getElementById('reading-cta').click(); return true;");
       await sleep(400);
       check("塔罗解读已生成",

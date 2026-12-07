@@ -4,6 +4,65 @@
   const allCards = window.TAROT_CARDS || [];
   const cardById = new Map(allCards.map(function (card) { return [card.id, card]; }));
 
+  const MAJOR_IMAGE_FILES = [
+    "00_the_fool",
+    "01_the_magician",
+    "02_the_high_priestess",
+    "03_the_empress",
+    "04_the_emperor",
+    "05_the_hierophant",
+    "06_the_lovers",
+    "07_the_chariot",
+    "08_strength",
+    "09_the_hermit",
+    "10_wheel_of_fortune",
+    "11_justice",
+    "12_the_hanged_man",
+    "13_death",
+    "14_temperance",
+    "15_the_devil",
+    "16_the_tower",
+    "17_the_star",
+    "18_the_moon",
+    "19_the_sun",
+    "20_judgement",
+    "21_the_world"
+  ];
+
+  const MINOR_IMAGE_FILES = {
+    a: "01_ace",
+    "2": "02_two",
+    "3": "03_three",
+    "4": "04_four",
+    "5": "05_five",
+    "6": "06_six",
+    "7": "07_seven",
+    "8": "08_eight",
+    "9": "09_nine",
+    "10": "10_ten",
+    "11": "11_page",
+    "12": "12_knight",
+    "13": "13_queen",
+    "14": "14_king"
+  };
+
+  function cardImagePath(card) {
+    if (!card || !card.id) {
+      return "";
+    }
+    if (card.id.indexOf("major-") === 0) {
+      const index = Number(card.id.slice(6));
+      const file = MAJOR_IMAGE_FILES[index];
+      return file ? "cards/" + file + ".webp" : "";
+    }
+    if (card.id.indexOf("minor-") === 0) {
+      const parts = card.id.split("-");
+      const file = MINOR_IMAGE_FILES[parts[2]];
+      return parts[1] && file ? "cards/" + parts[1] + "_" + file + ".webp" : "";
+    }
+    return "";
+  }
+
   const QUESTION_TYPES = {
     love: {
       label: "感情",
@@ -688,20 +747,29 @@
     elements.startReveal.disabled = true;
     elements.readingCta.hidden = true;
     elements.drawFinish.hidden = true;
+    showView("draw");
     renderFan();
     renderDrawView();
-    showView("draw");
   }
 
-  function fanPosition(index, total) {
+  function fanCardWidth() {
+    if (window.innerWidth <= 430) {
+      return 50;
+    }
+    if (window.innerWidth <= 760) {
+      return 56;
+    }
+    return 66;
+  }
+
+  function fanPosition(index, total, width) {
     const progress = total <= 1 ? 0.5 : index / (total - 1);
-    const compact = window.innerWidth <= 760;
+    const cardWidth = fanCardWidth();
+    const usableWidth = Math.max(cardWidth, (width || 600) - cardWidth * 2.7);
     const angle = -30 + progress * 60;
-    const spreadWidth = compact ? 1700 : 1350;
-    const spreadX = -(spreadWidth / 2) + progress * spreadWidth;
-    const arcY = Math.sin(progress * Math.PI) * 8 - 4;
+    const arcY = Math.sin(progress * Math.PI) * 10 - 5;
     return {
-      x: spreadX + (index - (total - 1) / 2) * (compact ? 1.8 : 1.5),
+      x: -usableWidth / 2 + progress * usableWidth,
       y: arcY,
       angle: angle,
       z: 100 + Math.round(progress * 100)
@@ -713,8 +781,10 @@
       return;
     }
     const total = state.fanDeck.length;
+    const fallbackWidth = Math.min(1050, window.innerWidth - 32) - 8;
+    const fanWidth = elements.fanDeck.clientWidth || fallbackWidth;
     elements.fanDeck.innerHTML = state.fanDeck.map(function (card, index) {
-      const position = fanPosition(index, total);
+      const position = fanPosition(index, total, fanWidth);
       const selected = state.selectedFanIndexes.indexOf(index) > -1;
       return [
         '<button class="fan-card' + (selected ? " is-selected is-drawn" : "") + '"',
@@ -726,11 +796,6 @@
         "</button>"
       ].join("");
     }).join("");
-    if (elements.fanZone) {
-      window.requestAnimationFrame(function () {
-        elements.fanZone.scrollLeft = Math.max(0, (elements.fanZone.scrollWidth - elements.fanZone.clientWidth) / 2);
-      });
-    }
   }
 
   function emptySlotMarkup(index) {
@@ -858,12 +923,13 @@
       ? card.arcana
       : card.arcana + " · " + card.suit;
     const orientation = reversed ? "逆位" : "正位";
+    const image = cardImagePath(card);
 
     return [
       '<span class="card-face card-front' + (reversed ? " is-reversed" : "") + '">',
+      '<img class="card-art" src="' + image + '" alt="" loading="eager" decoding="async" draggable="false">',
       '<span class="card-front-meta"><span>' + escapeHtml(card.number) + "</span><span>" + escapeHtml(card.element) + "</span></span>",
-      '<span class="card-symbol" aria-hidden="true">' + card.symbol + "</span>",
-      '<span class="card-front-name"><b>' + escapeHtml(card.name) + "</b><small>" + escapeHtml(secondary) + "</small></span>",
+      '<span class="card-front-caption"><b>' + escapeHtml(card.name) + "</b><small>" + escapeHtml(secondary) + "</small></span>",
       '<span class="orientation-tag' + (reversed ? " is-reversed" : "") + '">' + orientation + "</span>",
       "</span>"
     ].join("");
@@ -1548,6 +1614,15 @@
     renderHistory();
     bindEvents();
     showView("welcome");
+
+    let fanResizeTimer = null;
+    window.addEventListener("resize", function () {
+      if (state.currentView !== "draw" || !state.fanDeck.length) {
+        return;
+      }
+      window.clearTimeout(fanResizeTimer);
+      fanResizeTimer = window.setTimeout(renderFan, 140);
+    });
 
     if (allCards.length !== 78) {
       const welcomeNote = document.querySelector(".welcome-note");

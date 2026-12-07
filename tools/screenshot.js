@@ -12,7 +12,7 @@ const CHROME = process.env.CHROME_PATH || "C:\\Program Files\\Google\\Chrome\\Ap
 const PORT = 8124;
 const DEBUG_PORT = 9334;
 
-const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".webp": "image/webp" };
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
@@ -129,6 +129,70 @@ async function connect(url) {
       await sleep(400);
       await page.shot(path.join(outDir, "liuyao-chart-mobile.png"));
       console.log("已保存 tools/screenshots/liuyao-chart-mobile.png");
+    }
+
+    if (target === "tarot-ritual") {
+      await page.evaluate(`
+        document.getElementById('start-reading').click();
+        var input = document.getElementById('question-input');
+        input.value = '我该如何调整接下来三个月的生活节奏？';
+        input.dispatchEvent(new Event('input', {bubbles:true}));
+        document.getElementById('question-next').click();
+        document.getElementById('spread-next').click();
+        document.getElementById('ritual-skip').click();
+        document.getElementById('shuffle-button').click();
+        return true;`);
+      await sleep(500);
+      await page.shot(path.join(outDir, "tarot-ritual.png"));
+      console.log("已保存 tools/screenshots/tarot-ritual.png");
+    }
+
+    if (target === "tarot-cut") {
+      await page.evaluate(`
+        document.getElementById('start-reading').click();
+        var input = document.getElementById('question-input');
+        input.value = '我该如何调整接下来三个月的生活节奏？';
+        input.dispatchEvent(new Event('input', {bubbles:true}));
+        document.getElementById('question-next').click();
+        document.getElementById('spread-next').click();
+        document.getElementById('ritual-skip').click();
+        document.getElementById('shuffle-button').click();
+        return true;`);
+      await sleep(500);
+      await page.evaluate("document.getElementById('cut-button').click(); return true;");
+      await sleep(700);
+      await page.shot(path.join(outDir, "tarot-cut.png"));
+      console.log("已保存 tools/screenshots/tarot-cut.png");
+    }
+
+    if (target === "tarot-draw" || target === "tarot-draw-mobile") {
+      if (target === "tarot-draw-mobile") {
+        await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+      }
+      await page.evaluate(`
+        document.getElementById('start-reading').click();
+        var input = document.getElementById('question-input');
+        input.value = '我该如何调整接下来三个月的生活节奏？';
+        input.dispatchEvent(new Event('input', {bubbles:true}));
+        document.getElementById('question-next').click();
+        document.querySelector('[data-spread="timeline"]').click();
+        document.getElementById('spread-next').click();
+        document.getElementById('ritual-skip').click();
+        document.getElementById('shuffle-button').click();
+        return true;`);
+      await sleep(700);
+      await page.evaluate("document.getElementById('cut-button').click(); return true;");
+      await sleep(700);
+      await page.evaluate("document.querySelector('[data-pile=\"1\"]').click(); return true;");
+      await sleep(300);
+      await page.evaluate("document.getElementById('merge-deck-button').click(); return true;");
+      await sleep(900);
+      await page.evaluate("document.getElementById('to-draw-button').click(); return true;");
+      await sleep(600);
+      await page.evaluate("document.getElementById('draw-skip').click(); return true;");
+      const name = target === "tarot-draw-mobile" ? "tarot-draw-mobile.png" : "tarot-draw.png";
+      await page.shot(path.join(outDir, name));
+      console.log("已保存 tools/screenshots/" + name);
     }
 
     if (target === "tarot-summary") {

@@ -432,28 +432,33 @@ h3 {
 
 .preview-deck {
   position: relative;
-  width: 210px;
-  height: 330px;
+  width: 242px;
+  height: 242px;
   transform: rotate(4deg);
 }
 
 .preview-card {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   border: 1px solid rgba(215, 180, 106, 0.52);
   border-radius: 8px;
   background:
-    linear-gradient(135deg, transparent 45%, rgba(215, 180, 106, 0.09) 46% 54%, transparent 55%),
     radial-gradient(circle at center, rgba(215, 180, 106, 0.13), transparent 46%),
     #101329;
   box-shadow: var(--shadow);
 }
 
+.preview-card.back-one,
+.preview-card.back-two {
+  background: #101329 url("cards/back_sun_moon.webp") center / cover no-repeat;
+}
+
 .preview-card::after {
   content: "";
   position: absolute;
-  inset: 9px;
-  border: 1px solid rgba(215, 180, 106, 0.27);
+  inset: 6px;
+  border: 1px solid rgba(215, 180, 106, 0.3);
   border-radius: 4px;
 }
 
@@ -726,8 +731,8 @@ textarea:focus {
 
 .deck-stack {
   position: relative;
-  width: 196px;
-  height: 306px;
+  width: 248px;
+  height: 248px;
   transform-style: preserve-3d;
 }
 
@@ -736,17 +741,14 @@ textarea:focus {
   inset: 0;
   border: 1px solid rgba(215, 180, 106, 0.5);
   border-radius: 8px;
-  background:
-    linear-gradient(45deg, transparent 44%, rgba(215, 180, 106, 0.08) 45% 55%, transparent 56%),
-    linear-gradient(-45deg, transparent 44%, rgba(125, 119, 201, 0.12) 45% 55%, transparent 56%),
-    #11142a;
+  background: #11142a url("cards/back_sun_moon.webp") center / cover no-repeat;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
 }
 
 .deck-card::after {
   content: "";
   position: absolute;
-  inset: 9px;
+  inset: 6px;
   border: 1px solid rgba(215, 180, 106, 0.3);
   border-radius: 4px;
 }
@@ -773,9 +775,14 @@ textarea:focus {
   place-items: center;
   overflow: hidden;
   background:
-    repeating-radial-gradient(circle at center, transparent 0 17px, rgba(215, 180, 106, 0.08) 18px 19px),
-    linear-gradient(135deg, rgba(215, 180, 106, 0.12), transparent 38%),
-    #11142a;
+    linear-gradient(180deg, rgba(7, 9, 22, 0.34), rgba(7, 9, 22, 0.56)),
+    url("cards/back_sun_moon.webp") center / cover no-repeat;
+}
+
+.deck-top .deck-moon,
+.deck-top .deck-name,
+.deck-top .deck-corner {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
 }
 
 .deck-top::before {
@@ -914,6 +921,10 @@ textarea:focus {
   gap: 30px;
 }
 
+.draw-heading .section-heading {
+  margin-bottom: 10px;
+}
+
 .progress-orbit {
   display: flex;
   width: 92px;
@@ -944,10 +955,10 @@ textarea:focus {
   grid-template-columns: 74px minmax(0, 1fr) auto;
   align-items: center;
   gap: 22px;
-  margin: 18px 0 38px;
+  margin: 12px 0 38px;
   border-top: 1px solid var(--line-soft);
   border-bottom: 1px solid var(--line-soft);
-  padding: 22px 0;
+  padding: 14px 0;
 }
 
 .deck-pile {
@@ -1036,7 +1047,7 @@ textarea:focus {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 0.61;
+  aspect-ratio: 1;
   border: 0;
   padding: 0;
   background: transparent;
@@ -1081,120 +1092,125 @@ textarea:focus {
 .card-back {
   border: 1px solid rgba(215, 180, 106, 0.55);
   background:
-    repeating-radial-gradient(circle at center, transparent 0 15px, rgba(215, 180, 106, 0.07) 16px 17px),
-    linear-gradient(135deg, rgba(215, 180, 106, 0.1), transparent 35%),
-    #11142a;
+    #11142a url("cards/back_sun_moon.webp") center / cover no-repeat;
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
 }
 
 .card-back::before {
   content: "";
   position: absolute;
-  inset: 8px;
-  border: 1px solid rgba(215, 180, 106, 0.28);
+  z-index: 1;
+  inset: 6px;
+  border: 1px solid rgba(215, 180, 106, 0.32);
   border-radius: 4px;
 }
 
 .card-back-center {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: grid;
-  width: 72px;
-  height: 72px;
-  place-items: center;
-  border: 1px solid rgba(215, 180, 106, 0.38);
-  border-radius: 50%;
-  color: var(--gold-bright);
-  font-size: 25px;
-  transform: translate(-50%, -50%);
+  display: none;
 }
 
 .card-front {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
+  display: block;
+  overflow: hidden;
   border: 1px solid #a78649;
-  padding: 14px 11px;
-  background:
-    linear-gradient(45deg, rgba(120, 87, 38, 0.08) 25%, transparent 25% 75%, rgba(120, 87, 38, 0.08) 75%),
-    linear-gradient(135deg, #f6efd9, #d8c99e);
-  background-size: 18px 18px, auto;
-  color: #231d1c;
+  padding: 0;
+  background: #0c0f20;
+  color: #f3e6bf;
   transform: rotateY(180deg);
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3);
+}
+
+.card-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 700ms cubic-bezier(0.2, 0.72, 0.22, 1);
+}
+
+.card-front.is-reversed .card-art {
+  transform: rotate(180deg);
 }
 
 .card-front::before {
   content: "";
   position: absolute;
-  inset: 6px;
-  border: 1px solid rgba(77, 55, 24, 0.32);
+  z-index: 2;
+  inset: 5px;
+  border: 1px solid rgba(215, 180, 106, 0.32);
   border-radius: 3px;
   pointer-events: none;
 }
 
 .card-front-meta,
-.card-front-name,
-.card-symbol,
+.card-front-caption,
 .orientation-tag {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
 }
 
 .card-front-meta {
+  top: 0;
+  right: 0;
+  left: 0;
   display: flex;
-  width: 100%;
   justify-content: space-between;
-  color: #65523a;
+  padding: 8px 10px 16px;
+  background: linear-gradient(180deg, rgba(7, 9, 22, 0.82), transparent);
+  color: #f0dcac;
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
-.card-symbol {
-  font-size: 40px;
-  line-height: 1;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-
-.card-front.is-reversed .card-symbol {
-  transform: rotate(180deg);
-}
-
-.card-front-name {
+.card-front-caption {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 30px 10px 9px;
+  background: linear-gradient(0deg, rgba(7, 9, 22, 0.9) 18%, transparent);
   text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
-.card-front-name b {
+.card-front-caption b {
   display: block;
+  color: #f7e7bd;
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
-.card-front-name small {
+.card-front-caption small {
   display: block;
-  margin-top: 3px;
-  color: #6d5a3d;
-  font-size: 9px;
+  margin-top: 2px;
+  color: #cbbb91;
+  font-size: 8px;
   letter-spacing: 0.12em;
 }
 
 .orientation-tag {
-  border: 1px solid rgba(92, 65, 27, 0.34);
+  top: 28px;
+  right: 8px;
+  border: 1px solid rgba(242, 217, 158, 0.36);
   border-radius: 100px;
-  padding: 2px 8px;
-  color: #594324;
-  font-size: 10px;
+  padding: 2px 7px;
+  background: rgba(8, 10, 22, 0.56);
+  color: #f0dcac;
+  font-size: 9px;
   font-weight: 700;
+  letter-spacing: 0.06em;
 }
 
 .orientation-tag.is-reversed {
-  border-color: rgba(125, 55, 50, 0.35);
-  color: #793c38;
+  border-color: rgba(226, 124, 112, 0.5);
+  color: #f0a9a1;
 }
 
 .slot-label {
@@ -1587,8 +1603,8 @@ textarea:focus {
   }
 
   .preview-deck {
-    width: 170px;
-    height: 268px;
+    width: 200px;
+    height: 200px;
   }
 
   .choice-grid {
@@ -1674,8 +1690,8 @@ textarea:focus {
   }
 
   .preview-deck {
-    width: 144px;
-    height: 224px;
+    width: 164px;
+    height: 164px;
   }
 
   .back-three span {
@@ -1700,8 +1716,8 @@ textarea:focus {
   }
 
   .deck-stack {
-    width: 162px;
-    height: 252px;
+    width: 194px;
+    height: 194px;
   }
 
   .ritual-controls {
@@ -1745,23 +1761,26 @@ textarea:focus {
     margin: 0 auto;
   }
 
-  .card-front {
-    padding: 10px 8px;
+  .card-front-caption {
+    padding: 24px 7px 7px;
   }
 
-  .card-symbol {
-    font-size: 30px;
+  .card-front-caption b {
+    font-size: 12px;
   }
 
-  .card-front-name b {
-    font-size: 13px;
+  .card-front-caption small {
+    font-size: 7px;
   }
 
   .card-front-meta {
+    padding: 6px 7px 12px;
     font-size: 7px;
   }
 
   .orientation-tag {
+    top: 22px;
+    right: 6px;
     font-size: 8px;
   }
 

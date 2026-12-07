@@ -7,10 +7,11 @@
 ## 项目特点
 
 - 塔罗牌：内置完整 78 张牌，包括 22 张大阿卡纳和 56 张小阿卡纳
+- 塔罗牌：78 张牌面与牌背使用本地像素风格 WebP 贴图，支持正位与逆位显示
 - 塔罗牌：支持单张牌、时间流三张牌、行动三张牌、五张牌和简化凯尔特十字
 - 塔罗牌：支持洗牌、切牌、去重抽牌、正逆位和逐张翻牌
 - 塔罗牌：洗牌增加牌堆厚度与交错搓牌动画，切牌分为三叠后再合成
-- 塔罗牌：抽牌改为 78 张牌背扇形展开，凭直觉点选后飞入牌位槽
+- 塔罗牌：抽牌改为 78 张牌背在单屏宽度内扇形展开，凭直觉点选后飞入牌位槽
 - 塔罗牌：翻牌带短暂停顿和金色闪光，并支持跳过动画
 - 小六壬：内置大安、留连、速喜、赤口、小吉、空亡六宫完整数据
 - 小六壬：按提问、起课方式、落宫计算、结果解读逐步进行
@@ -29,7 +30,7 @@
 - 历史记录带 `type` 字段，旧塔罗记录会自动视为塔罗类型
 - 支持记录类型筛选、查看、删除单条和清空
 - 结果页支持重新占卜、重新起课、保存记录和复制解读文本
-- 纯前端实现，无后端、无第三方库、无外部图片依赖
+- 纯前端实现，无后端、无第三方库；牌面图片全部存放在本地 `cards/`，不依赖外部 CDN
 - 适配桌面端与移动端，支持键盘操作
 - 支持系统 `prefers-reduced-motion` 减少动态效果设置
 
@@ -102,6 +103,7 @@
 ├── audio-kit.js        # WebAudio 仪式音效合成（铜钱、落宫、转盘）
 ├── typewriter-kit.js   # 公共打字机：逐字显示综合解读、跳过打字、自动监听塔罗解读
 ├── tarot-data.js       # 完整 78 张塔罗牌数据
+├── cards/              # 78 张牌面、牌背与额外卡的本地 WebP 贴图
 ├── liuren-data.js      # 小六壬六宫数据与解读模板
 ├── liuyao-data.js      # 八卦、六十四卦与六爻数据
 ├── liuyao-chart.js     # 八宫卦序、纳甲、世应、六亲、六神与干支换算
@@ -137,12 +139,14 @@ node tools\browser-test.js  # 用无头 Chrome 跑通三个模块的完整流程
 node tools\screenshot.js liuyao   # 截取六爻结果页，输出到 tools/screenshots
 ```
 
-`screenshot.js` 还支持 `tarot-summary`、`liuren`、`liuren-wheel`、`liuren-wheel-final`、
-`liuren-wheel-mobile`、`liuyao-coins`、`liuyao-landed`、`liuyao-all-char`、`liuyao-all-back`、
-`liuyao-coins-mobile`、`liuyao-summary` 等目标，用于核对掌诀光点、3D 铜钱与打字机效果。
+`screenshot.js` 还支持 `tarot-ritual`、`tarot-cut`、`tarot-draw`、`tarot-draw-mobile`、`tarot-summary`、`liuren`、`liuren-wheel`、
+`liuren-wheel-final`、`liuren-wheel-mobile`、`liuyao-coins`、`liuyao-landed`、`liuyao-all-char`、
+`liuyao-all-back`、`liuyao-coins-mobile`、`liuyao-summary` 等目标，用于核对牌背、扇形牌阵、
+牌面贴图、掌诀光点、3D 铜钱与打字机效果。
 
 `browser-test.js` 会驱动真实 Chrome 依次完成塔罗洗牌抽牌、小六壬报数起课、六爻摇卦与解卦，
-并校验掌诀光点跳动、铜钱 3D 抛掷落地、三处打字机与「跳过打字」，以及历史记录写入与筛选行为。
+并校验扇形牌阵单屏适配、牌面贴图载入、掌诀光点跳动、铜钱 3D 抛掷落地、三处打字机与
+「跳过打字」，以及历史记录写入与筛选行为。
 
 
 ## 数据与隐私
