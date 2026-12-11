@@ -24,7 +24,12 @@
 
   /* ---------- 模块切换 ---------- */
 
-  function activateModule(name) {
+  function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+  }
+
+  function activateModule(name, options) {
+    const opts = options || {};
     elements.tabs.forEach(function (button) {
       button.classList.toggle("is-active", button.dataset.module === name);
     });
@@ -36,17 +41,29 @@
     elements.liuyaoView.hidden = name !== "liuyao";
 
     if (name === "tarot") {
-      tarotApi.restoreTarotView();
+      if (opts.fromHome) {
+        tarotApi.showView("welcome");
+      } else {
+        tarotApi.restoreTarotView();
+      }
     } else {
       tarotApi.hideTarotViews();
     }
 
-    window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+    scrollToTop();
   }
 
   function showHome() {
-    activateModule("tarot");
-    tarotApi.showView("welcome");
+    elements.tabs.forEach(function (button) {
+      button.classList.remove("is-active");
+    });
+    elements.homeCards.forEach(function (button) {
+      button.classList.remove("is-selected");
+    });
+    elements.liurenView.hidden = true;
+    elements.liuyaoView.hidden = true;
+    tarotApi.showView("hub");
+    scrollToTop();
   }
 
   /* ---------- 旧版历史记录渲染（兼容 v1 存档） ---------- */
@@ -169,28 +186,25 @@
     document.addEventListener("click", function (event) {
       const moduleButton = event.target.closest("[data-module]");
       if (moduleButton) {
-        activateModule(moduleButton.dataset.module);
+        activateModule(moduleButton.dataset.module, {
+          fromHome: moduleButton.classList.contains("home-module-card")
+        });
         return;
       }
 
       const homeButton = event.target.closest("[data-home-module]");
       if (homeButton) {
-        if (homeButton.hasAttribute("data-module")) {
-          activateModule(homeButton.dataset.module);
-        } else {
-          showHome();
-        }
+        showHome();
       }
     });
 
-    document.getElementById("brand-home").addEventListener("click", function () {
-      activateModule("tarot");
-    });
+    document.getElementById("brand-home").addEventListener("click", showHome);
   }
 
   window.ExtraDivination = {
     renderHistoryDetail: renderHistoryDetail,
-    activateModule: activateModule
+    activateModule: activateModule,
+    showHome: showHome
   };
 
   bindEvents();

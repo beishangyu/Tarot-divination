@@ -290,7 +290,7 @@
     saved: false,
     busy: false,
     toastTimer: null,
-    currentView: "welcome",
+    currentView: "hub",
     historyFilter: "all",
     cutStage: 0,
     selectedCutPile: null,
@@ -305,6 +305,7 @@
   const elements = {
     stepper: document.getElementById("stepper"),
     views: {
+      hub: document.getElementById("view-hub"),
       welcome: document.getElementById("view-welcome"),
       question: document.getElementById("view-question"),
       spread: document.getElementById("view-spread"),
@@ -465,7 +466,7 @@
       reading: "reading"
     };
 
-    elements.stepper.hidden = name === "welcome";
+    elements.stepper.hidden = name === "welcome" || name === "hub";
     updateStepper(stepForView[name] || "");
     window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
   }
@@ -754,12 +755,12 @@
 
   function fanCardWidth() {
     if (window.innerWidth <= 430) {
-      return 50;
+      return 48;
     }
     if (window.innerWidth <= 760) {
-      return 56;
+      return 54;
     }
-    return 66;
+    return 62;
   }
 
   function fanPosition(index, total, width) {
@@ -1461,7 +1462,6 @@
       elements.questionInput.focus();
     });
 
-    elements.brandHome.addEventListener("click", resetReading);
     elements.questionBack.addEventListener("click", function () { showView("welcome"); });
     elements.spreadBack.addEventListener("click", function () { showView("question"); });
     elements.ritualBack.addEventListener("click", function () { showView("spread"); });
@@ -1613,7 +1613,7 @@
     updateRitualControls();
     renderHistory();
     bindEvents();
-    showView("welcome");
+    showView("hub");
 
     let fanResizeTimer = null;
     window.addEventListener("resize", function () {
@@ -1641,7 +1641,8 @@
       elements.stepper.hidden = true;
     },
     restoreTarotView: function () {
-      showView(state.currentView || "welcome");
+      const view = state.currentView && state.currentView !== "hub" ? state.currentView : "welcome";
+      showView(view);
     },
     showToast: showToast,
     getHistory: getHistory,

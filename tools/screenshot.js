@@ -88,6 +88,18 @@ async function connect(url) {
   try {
     page = await connect("http://127.0.0.1:" + PORT + "/index.html");
 
+    if (target === "hub") {
+      await page.shot(path.join(outDir, "hub.png"));
+      console.log("已保存 tools/screenshots/hub.png");
+    }
+
+    if (target === "hub-mobile") {
+      await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+      await sleep(300);
+      await page.shot(path.join(outDir, "hub-mobile.png"));
+      console.log("已保存 tools/screenshots/hub-mobile.png");
+    }
+
     if (target === "liuyao") {
       await page.evaluate(`
         window.ExtraDivination.activateModule('liuyao');
@@ -129,6 +141,17 @@ async function connect(url) {
       await sleep(400);
       await page.shot(path.join(outDir, "liuyao-chart-mobile.png"));
       console.log("已保存 tools/screenshots/liuyao-chart-mobile.png");
+    }
+
+    if (target === "tarot-welcome" || target === "tarot-welcome-mobile") {
+      if (target === "tarot-welcome-mobile") {
+        await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+      }
+      await page.evaluate("document.querySelector('#view-hub .home-module-card[data-module=\"tarot\"]').click(); return true;");
+      await sleep(300);
+      const name = target === "tarot-welcome-mobile" ? "tarot-welcome-mobile.png" : "tarot-welcome.png";
+      await page.shot(path.join(outDir, name));
+      console.log("已保存 tools/screenshots/" + name);
     }
 
     if (target === "tarot-ritual") {

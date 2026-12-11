@@ -129,8 +129,43 @@ function check(name, ok, detail) {
 
 const scenarios = [
   {
+    name: "总界面与模块入口",
+    async run(page) {
+      check("总界面默认显示",
+        await page.evaluate("return !document.getElementById('view-hub').hidden && document.getElementById('view-welcome').hidden;"));
+      check("总界面包含三个模块入口",
+        await page.evaluate("return document.querySelectorAll('#view-hub .home-module-card').length === 3;"));
+      check("塔罗预览不再占据总界面",
+        await page.evaluate("return !!document.querySelector('#view-hub') && !document.querySelector('#view-welcome .home-modules') && !document.querySelector('#view-hub .preview-deck');"));
+
+      await page.evaluate("document.querySelector('#view-hub .home-module-card[data-module=\"tarot\"]').click(); return true;");
+      await sleep(180);
+      check("点击塔罗入口进入塔罗首屏",
+        await page.evaluate("return document.getElementById('view-hub').hidden && !document.getElementById('view-welcome').hidden;"));
+
+      await page.evaluate("document.getElementById('brand-home').click(); return true;");
+      await sleep(180);
+      check("品牌按钮返回总界面",
+        await page.evaluate("return !document.getElementById('view-hub').hidden && document.getElementById('view-welcome').hidden;"));
+
+      await page.evaluate("document.querySelector('.module-tab[data-module=\"liuren\"]').click(); return true;");
+      await sleep(180);
+      check("顶部模块标签可切换小六壬",
+        await page.evaluate("return document.getElementById('view-hub').hidden && !document.getElementById('view-liuren').hidden;"));
+
+      await page.evaluate("document.getElementById('brand-home').click(); return true;");
+      await sleep(180);
+      check("总界面不保留模块高亮",
+        await page.evaluate("return document.querySelectorAll('.module-tab.is-active, .home-module-card.is-selected').length === 0;"));
+    }
+  },
+  {
     name: "塔罗牌占卜",
     async run(page) {
+      await page.evaluate("window.ExtraDivination.showHome(); return true;");
+      await sleep(100);
+      await page.evaluate("document.querySelector('#view-hub .home-module-card[data-module=\"tarot\"]').click(); return true;");
+      await sleep(150);
       await page.evaluate("document.getElementById('start-reading').click(); return true;");
       await sleep(150);
       check("塔罗进入提问步骤",

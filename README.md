@@ -6,8 +6,10 @@
 
 ## 项目特点
 
+- 总界面：独立的星夜三占首页，集中展示三个模块入口，塔罗牌区域只作为塔罗模块首屏
 - 塔罗牌：内置完整 78 张牌，包括 22 张大阿卡纳和 56 张小阿卡纳
 - 塔罗牌：78 张牌面与牌背使用本地像素风格 WebP 贴图，支持正位与逆位显示
+- 塔罗牌：牌面采用常规竖版卡牌比例，完整方形画心居中，上下保留编号、元素与牌名区
 - 塔罗牌：支持单张牌、时间流三张牌、行动三张牌、五张牌和简化凯尔特十字
 - 塔罗牌：支持洗牌、切牌、去重抽牌、正逆位和逐张翻牌
 - 塔罗牌：洗牌增加牌堆厚度与交错搓牌动画，切牌分为三叠后再合成
@@ -35,6 +37,12 @@
 - 支持系统 `prefers-reduced-motion` 减少动态效果设置
 
 ## 模块流程
+
+### 总界面
+
+1. 打开页面先进入独立总界面，可看到塔罗、小六壬、六爻三个模块入口。
+2. 点击模块卡片进入对应模块首屏；点击顶部品牌或模块内的「返回总览」可回到总界面。
+3. 顶部模块标签可直接切换模块，总界面不保留模块高亮。
 
 ### 塔罗牌
 
@@ -91,7 +99,7 @@
 
 ```text
 .
-├── index.html          # 页面结构与入口（三个模块的界面唯一来源）
+├── index.html          # 页面结构：独立总界面与三个模块视图
 ├── styles.css          # 视觉变量、全局布局与塔罗组件
 ├── tarot-physical.css  # 塔罗物理洗牌、三叠切牌、扇形盲抽和翻牌闪光
 ├── module-shell.css    # 模块切换样式与两个新模块的通用组件样式
@@ -99,7 +107,7 @@
 ├── liuyao-enhanced.css # 六爻增强交互样式
 ├── liuyao-chart.css    # 六爻六亲六神装卦表样式
 ├── script.js           # 塔罗流程、解读逻辑和历史记录
-├── module-router.js    # 三模块切换与旧版本历史记录兼容渲染
+├── module-router.js    # 总界面与三模块切换、旧版本历史记录兼容渲染
 ├── audio-kit.js        # WebAudio 仪式音效合成（铜钱、落宫、转盘）
 ├── typewriter-kit.js   # 公共打字机：逐字显示综合解读、跳过打字、自动监听塔罗解读
 ├── tarot-data.js       # 完整 78 张塔罗牌数据
@@ -135,16 +143,16 @@ http://localhost:3000/
 
 ```powershell
 node tools\chart-test.js    # 校验八宫卦序、纳甲、六亲、六神与干支换算
-node tools\browser-test.js  # 用无头 Chrome 跑通三个模块的完整流程
-node tools\screenshot.js liuyao   # 截取六爻结果页，输出到 tools/screenshots
+node tools\browser-test.js  # 用无头 Chrome 跑通总界面与三个模块的完整流程
+node tools\screenshot.js hub      # 截取总界面，输出到 tools/screenshots
 ```
 
-`screenshot.js` 还支持 `tarot-ritual`、`tarot-cut`、`tarot-draw`、`tarot-draw-mobile`、`tarot-summary`、`liuren`、`liuren-wheel`、
+`screenshot.js` 还支持 `hub`、`hub-mobile`、`tarot-welcome`、`tarot-welcome-mobile`、`tarot-ritual`、`tarot-cut`、`tarot-draw`、`tarot-draw-mobile`、`tarot-summary`、`liuren`、`liuren-wheel`、
 `liuren-wheel-final`、`liuren-wheel-mobile`、`liuyao-coins`、`liuyao-landed`、`liuyao-all-char`、
 `liuyao-all-back`、`liuyao-coins-mobile`、`liuyao-summary` 等目标，用于核对牌背、扇形牌阵、
 牌面贴图、掌诀光点、3D 铜钱与打字机效果。
 
-`browser-test.js` 会驱动真实 Chrome 依次完成塔罗洗牌抽牌、小六壬报数起课、六爻摇卦与解卦，
+`browser-test.js` 会驱动真实 Chrome 校验总界面入口、模块切换，再依次完成塔罗洗牌抽牌、小六壬报数起课、六爻摇卦与解卦，
 并校验扇形牌阵单屏适配、牌面贴图载入、掌诀光点跳动、铜钱 3D 抛掷落地、三处打字机与
 「跳过打字」，以及历史记录写入与筛选行为。
 

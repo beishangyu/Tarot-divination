@@ -16,7 +16,7 @@
   <div class="star-field" aria-hidden="true"></div>
 
   <header class="site-header">
-    <button class="brand" id="brand-home" type="button" aria-label="返回三合占卜台首页">
+    <button class="brand" id="brand-home" type="button" aria-label="返回星夜三占总界面">
       <span class="brand-sigil" aria-hidden="true">✦</span>
       <span>
         <strong>星夜三占</strong>
@@ -25,7 +25,7 @@
     </button>
     <div class="header-actions">
       <nav class="module-tabs" aria-label="选择占卜模块">
-        <button class="module-tab is-active" type="button" data-module="tarot">塔罗牌占卜</button>
+        <button class="module-tab" type="button" data-module="tarot">塔罗牌占卜</button>
         <button class="module-tab" type="button" data-module="liuren">小六壬占课</button>
         <button class="module-tab" type="button" data-module="liuyao">六爻起卦</button>
       </nav>
@@ -45,13 +45,73 @@
   </nav>
 
   <main class="app-shell">
-    <section class="view welcome-view" id="view-welcome" aria-labelledby="welcome-title">
+    <section class="view hub-view" id="view-hub" aria-labelledby="hub-title">
+      <div class="hub-intro">
+        <p class="eyebrow">STELLA · 星夜三占</p>
+        <h1 id="hub-title">在夜色里，<br>为问题留一盏灯。</h1>
+        <p class="lead">三种传统占卜体系，三种观察问题的角度。选一个此刻最想靠近的方法，慢慢提问，也慢慢听见自己的答案。</p>
+        <div class="hub-meta" aria-label="站点功能概览">
+          <span><b>78</b> 张塔罗牌</span>
+          <span><b>六</b> 宫小六壬</span>
+          <span><b>64</b> 卦六爻</span>
+          <span><b>◷</b> 本机记录</span>
+        </div>
+      </div>
+
+      <div class="hub-orbit" aria-hidden="true">
+        <span class="hub-ring hub-ring-a"></span>
+        <span class="hub-ring hub-ring-b"></span>
+        <span class="hub-ring hub-ring-c"></span>
+        <span class="hub-core">✦</span>
+        <span class="hub-node hub-node-tarot">塔</span>
+        <span class="hub-node hub-node-liuren">掌</span>
+        <span class="hub-node hub-node-liuyao">爻</span>
+      </div>
+
+      <div class="home-modules" aria-label="占卜模块入口">
+        <button class="home-module-card" type="button" data-module="tarot">
+          <span class="home-module-symbol" aria-hidden="true">✦</span>
+          <span class="home-module-copy">
+            <b>塔罗牌占卜</b>
+            <small>78 张完整牌组，梳理内心与关系</small>
+          </span>
+          <span class="home-module-go" aria-hidden="true">→</span>
+        </button>
+        <button class="home-module-card" type="button" data-module="liuren">
+          <span class="home-module-symbol" aria-hidden="true">掌</span>
+          <span class="home-module-copy">
+            <b>小六壬占课</b>
+            <small>六宫三数，快速判断当下态势</small>
+          </span>
+          <span class="home-module-go" aria-hidden="true">→</span>
+        </button>
+        <button class="home-module-card" type="button" data-module="liuyao">
+          <span class="home-module-symbol" aria-hidden="true">爻</span>
+          <span class="home-module-copy">
+            <b>六爻起卦</b>
+            <small>三枚铜钱六次摇卦，观察卦象变化</small>
+          </span>
+          <span class="home-module-go" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div class="hub-note">
+        <span aria-hidden="true">✦</span>
+        <p>不必急着得到答案。把占卜当作一面镜子，最后仍要回到自己的判断与行动。</p>
+        <span aria-hidden="true">✦</span>
+      </div>
+    </section>
+
+    <section class="view welcome-view" id="view-welcome" aria-labelledby="welcome-title" hidden>
       <div class="welcome-copy">
-        <p class="eyebrow">TAROT · XIAO LIU REN · LIU YAO</p>
-        <h1 id="welcome-title">把问题交给夜色，<br>把答案带回心里。</h1>
-        <p class="lead">从塔罗、小六壬和六爻三种传统体系中任选一种，完成提问、起课或摇卦，再回到现实观察问题。</p>
-        <button class="primary-button large-button" id="start-reading" type="button">开始塔罗占卜 <span aria-hidden="true">→</span></button>
-        <p class="welcome-note">三种独立流程 · 78 张塔罗牌 · 六宫占课 · 六十四卦 · 记录仅保存在本机</p>
+        <p class="eyebrow">TAROT · 78 张完整牌组</p>
+        <h1 id="welcome-title">抽一张牌，<br>看见问题的另一面。</h1>
+        <p class="lead">提出一个开放的问题，选择牌阵，在洗牌与抽牌之间慢下来。牌面不会替你决定，它只是提供新的观察角度。</p>
+        <div class="welcome-actions">
+          <button class="primary-button large-button" id="start-reading" type="button">开始塔罗占卜 <span aria-hidden="true">→</span></button>
+          <button class="text-button" type="button" data-home-module>返回总览</button>
+        </div>
+        <p class="welcome-note">78 张完整牌组 · 支持正逆位 · 单张至凯尔特十字牌阵 · 记录仅保存在本机</p>
       </div>
 
       <div class="welcome-oracle" aria-hidden="true">
@@ -66,24 +126,6 @@
             <b>STELLA</b>
           </div>
         </div>
-      </div>
-
-      <div class="home-modules" aria-label="占卜模块入口">
-        <button class="home-module-card is-selected" type="button" data-module="tarot">
-          <span class="home-module-symbol" aria-hidden="true">✦</span>
-          <b>塔罗牌占卜</b>
-          <small>78 张完整牌组，适合梳理内心与关系模式</small>
-        </button>
-        <button class="home-module-card" type="button" data-module="liuren">
-          <span class="home-module-symbol" aria-hidden="true">掌</span>
-          <b>小六壬占课</b>
-          <small>六宫三数，适合快速判断当下事情的态势</small>
-        </button>
-        <button class="home-module-card" type="button" data-module="liuyao">
-          <span class="home-module-symbol" aria-hidden="true">爻</span>
-          <b>六爻起卦</b>
-          <small>三枚铜钱六次摇卦，观察本卦、变卦与动爻</small>
-        </button>
       </div>
     </section>
 
@@ -286,7 +328,7 @@
         </div>
         <p class="method-hint">小六壬为传统民俗简化方法，仅供文化体验与自我反思。</p>
         <div class="view-actions">
-          <button class="text-button" type="button" data-home-module>返回首页</button>
+          <button class="text-button" type="button" data-home-module>返回总览</button>
           <button class="primary-button" id="liuren-question-next" type="button">选择起课方式 <span aria-hidden="true">→</span></button>
         </div>
       </div>
@@ -439,7 +481,7 @@
           <p class="method-hint">用于起六神（以日干起）与记录当日干支，默认今天，可按需要调整。</p>
         </div>
         <div class="view-actions">
-          <button class="text-button" type="button" data-home-module>返回首页</button>
+          <button class="text-button" type="button" data-home-module>返回总览</button>
           <button class="primary-button" id="liuyao-question-next" type="button">进入摇卦 <span aria-hidden="true">→</span></button>
         </div>
       </div>
