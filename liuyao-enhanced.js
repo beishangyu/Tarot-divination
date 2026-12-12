@@ -104,6 +104,7 @@
     elements.castBack = document.getElementById("liuyao-cast-back");
     elements.resultButton = document.getElementById("liuyao-result-button");
     elements.result = document.getElementById("liuyao-result");
+    elements.poster = document.getElementById("liuyao-poster");
     elements.copy = document.getElementById("liuyao-copy");
     elements.save = document.getElementById("liuyao-save");
     elements.restart = document.getElementById("liuyao-restart");
@@ -377,7 +378,7 @@
       : "已摇 " + state.lines.length + "/6 爻，继续摇下一爻。";
   }
 
-  function castLine() {
+  function performCast() {
     if (state.lines.length >= 6) {
       showResult();
       return;
@@ -403,6 +404,26 @@
     }, fast ? 40 : maxEnd + 60);
   }
 
+  function castLine() {
+    if (state.lines.length >= 6) {
+      showResult();
+      return;
+    }
+    if (state.busy) {
+      return;
+    }
+    /* 第一次摇卦前先静心 3 秒，之后每次摇卦直接继续。 */
+    if (state.lines.length === 0) {
+      if (window.RitualPause && typeof window.RitualPause.show === "function") {
+        window.RitualPause.show(performCast);
+      } else {
+        performCast();
+      }
+      return;
+    }
+    performCast();
+  }
+
   function skipAnimation() {
     state.skipAnimations = true;
     if (state.pending) {
@@ -413,7 +434,7 @@
     }
   }
 
-  function autoComplete() {
+  function performAutoComplete() {
     if (state.pending) {
       finishPending();
     }
@@ -433,6 +454,19 @@
     updateCastControls();
     elements.castSummary.textContent = "六爻已自动摇完，请确认铜钱结果后进入解卦。";
     elements.castStatus.textContent = "已摇 6/6 爻。结果不会自动跳转。";
+  }
+
+  function autoComplete() {
+    /* 尚未落爻时同样先静心，再一次性摇完六爻。 */
+    if (state.lines.length === 0 && !state.pending) {
+      if (window.RitualPause && typeof window.RitualPause.show === "function") {
+        window.RitualPause.show(performAutoComplete);
+      } else {
+        performAutoComplete();
+      }
+      return;
+    }
+    performAutoComplete();
   }
 
   function linesEqual(left, right) {
@@ -558,20 +592,61 @@
     ].join("");
   }
 
-  function chartSectionMarkup(bundle, originalPattern, changedPattern, changingIndexes) {
+  function simpleChartRowMarkup(line, index) {
+    const mark = line.isShi ? "世" : line.isYing ? "应" : "—";
+    return [
+      '<div class="simple-chart-row' + (line.isShi ? " is-shi" : "") + (line.isYing ? " is-ying" : "") + '">',
+      '<span class="simple-chart-position">' + escapeHtml(lineNames[index]) + "</span>",
+      '<span class="simple-chart-relative">' + escapeHtml(line.relative) + "</span>",
+      '<span class="simple-chart-mark">' + mark + "</span>",
+      "</div>"
+    ].join("");
+  }
+
+  function simpleChartMarkup(chartInfo) {
+    if (!chartInfo) {
+      return "";
+    }
+    const rows = [];
+    for (let index = 5; index >= 0; index -= 1) {
+      rows.push(simpleChartRowMarkup(chartInfo.lines[index], index));
+    }
+    return [
+      '<div class="simple-chart">',
+      '<div class="simple-chart-meta"><b>' +
+        escapeHtml(chartInfo.palace + " · " + chartInfo.position + "卦") + "</b>",
+      "<span>世爻属" + escapeHtml(chartInfo.shiElement) + " · 应爻在" +
+        escapeHtml(lineNames[chartInfo.yingIndex]) + "</span></div>",
+      '<div class="simple-chart-grid">',
+      '<div class="simple-chart-row simple-chart-head"><span class="simple-chart-position">爻位</span>' +
+        '<span class="simple-chart-relative">六亲</span><span class="simple-chart-mark">世应</span></div>',
+      rows.join(""),
+      "</div>",
+      "</div>"
+    ].join("");
+  }
+
+  function chartSectionMarkup(bundle, originalPattern, changedPattern, changingIndexes, startOpen) {
     if (!bundle) {
       return "";
     }
     return [
-      '<section class="result-section">',
-      "<h4>六亲六神装卦</h4>",
+      '<details class="result-section liuyao-chart-details"' + (startOpen ? " open" : "") + ">",
+      "<summary>",
+      '<span class="liuyao-chart-summary-title">查看排盘信息（简）<small>世应 · 六亲</small></span>',
+      '<span class="liuyao-chart-chevron" aria-hidden="true"></span>',
+      "</summary>",
+      '<div class="liuyao-chart-body">',
+      simpleChartMarkup(bundle.original),
       '<p class="method-hint">起卦日 ' + escapeHtml(bundle.date) + "，" + escapeHtml(bundle.ganzhi) +
         "日。六神以日干起，阳日顺行、阴日逆行；六亲以世爻五行为「我」；世应依京房八宫卦序。</p>",
+      '<h4 class="liuyao-chart-subtitle">完整装卦 · 六神与纳甲</h4>',
       '<div class="chart-pair">',
       chartCardMarkup("本卦", bundle.original, originalPattern, changingIndexes),
       chartCardMarkup("变卦", bundle.changed, changedPattern, []),
       "</div>",
-      "</section>"
+      "</div>",
+      "</details>"
     ].join("");
   }
 
@@ -589,20 +664,23 @@
       return indexes;
     }, []);
     const noChange = changingIndexes.length === 0;
+    const selectedOriginal = state.type === "general"
+      ? original.brief
+      : original.domainReadings[state.type];
+    const selectedChanged = state.type === "general"
+      ? changed.brief
+      : changed.domainReadings[state.type];
     const changingText = noChange
       ? "这是一卦静卦，六爻都没有动。以本卦卦意为主，当前结构相对稳定。"
       : "动爻为" + changingIndexes.map(function (index) {
         return lineNames[index];
       }).join("、") + "，翻转后得到变卦“" + changed.name + "”。“" +
-        original.brief + "”向“" + changed.brief + "”转化。";
-    const selectedReading = state.type === "general"
-      ? original.brief
-      : original.domainReadings[state.type];
+        selectedOriginal + "”向“" + selectedChanged + "”转化。";
     const summary = [
       "现状：" + original.name + "（第 " + original.number + " 卦，上" +
-        original.upperTrigram.name + "下" + original.lowerTrigram.name + "）。" + original.brief,
+        original.upperTrigram.name + "下" + original.lowerTrigram.name + "）。" + selectedOriginal,
       "变化趋势：" + changingText,
-      "建议：" + selectedReading + " " + typeAction()
+      "建议：" + selectedChanged + " " + typeAction()
     ];
     if (changingIndexes.length > 2) {
       summary.push("动爻较多，变化较大，宜抓主要矛盾。先处理最影响结果的一到两个关键条件，不必同时回应全部变化。");
@@ -699,8 +777,10 @@
       '<div class="hexagram-symbol-large">' + escapeHtml(result.originalSymbol) + "</div>",
       "</article>",
       '<section class="result-section"><h4>本卦与变卦</h4><div class="liuyao-two-grid">' +
-        resultHexagramCard("本卦", original, originalPattern, result.originalDomainReadings[state.type] || original.brief) +
-        resultHexagramCard("变卦", changed, changedPattern, result.changedDomainReadings[state.type] || changed.brief) +
+        resultHexagramCard("本卦 · " + typeLabel() + "解读", original, originalPattern,
+          result.originalDomainReadings[state.type] || original.brief) +
+        resultHexagramCard("变卦 · " + typeLabel() + "解读", changed, changedPattern,
+          result.changedDomainReadings[state.type] || changed.brief) +
         "</div>",
       '<div><h4 class="liuren-calculation-title">动爻位置</h4>' + movementMarkup + "</div></section>",
       '<section class="result-section"><h4>六爻原象</h4><div class="hexagram-stack result-stack">' +
@@ -776,6 +856,49 @@
     elements.save.disabled = true;
     elements.save.textContent = "已保存到历史记录";
     tarotApi.showToast("六爻起卦已保存。");
+  }
+
+  function openPoster() {
+    if (!state.result) {
+      tarotApi.showToast("请先完成六次摇卦，再生成分享海报。");
+      return;
+    }
+    if (!window.PosterKit) {
+      tarotApi.showToast("海报功能暂时不可用，请刷新页面后重试。");
+      return;
+    }
+    const result = state.result;
+    const chartLines = result.chart && result.chart.original
+      ? result.chart.original.lines
+      : null;
+    const rows = result.lines.map(function (line, index) {
+      const chartLine = chartLines ? chartLines[index] : null;
+      const mark = chartLine && chartLine.isShi
+        ? "世爻"
+        : chartLine && chartLine.isYing
+          ? "应爻"
+          : line.changing ? "动爻" : "";
+      return {
+        label: lineNames[index],
+        value: (chartLine && chartLine.relative ? chartLine.relative + " · " : "") + line.name,
+        note: mark
+      };
+    }).reverse();
+
+    window.PosterKit.open({
+      module: "liuyao",
+      moduleLabel: "六爻起卦",
+      eyebrow: typeLabel() + "占问",
+      question: state.question,
+      headline: result.originalSymbol + " " + result.originalName,
+      subline: result.noChange
+        ? "静卦 · 以本卦卦意为主"
+        : "变卦 " + result.changedSymbol + " " + result.changedName +
+          " · 动爻 " + result.changingIndexes.length + " 个",
+      rows: rows,
+      summary: [result.summary[1], result.summary[2] || result.summary[0]],
+      date: currentIso()
+    });
   }
 
   function copyText(text) {
@@ -883,11 +1006,19 @@
     const changedPattern = result.lines.map(function (line) {
       return line.changing ? (line.yang ? 0 : 1) : (line.yang ? 1 : 0);
     });
+    const historyType = record.questionType === "general" ? "general" : record.questionType;
+    const historyLabel = record.questionTypeLabel || "综合";
+    const originalReading = historyType === "general"
+      ? original.brief
+      : original.domainReadings[historyType] || original.brief;
+    const changedReading = historyType === "general"
+      ? changed.brief
+      : changed.domainReadings[historyType] || changed.brief;
     container.innerHTML = [
       '<div class="extra-history-detail">',
       '<div class="detail-meta">',
       "<div><span>时间</span><b>" + escapeHtml(tarotApi.formatDate(record.createdAt)) + "</b></div>",
-      "<div><span>类型</span><b>" + escapeHtml(record.questionTypeLabel || "综合") + "</b></div>",
+      "<div><span>类型</span><b>" + escapeHtml(historyLabel) + "</b></div>",
       "<div><span>动爻</span><b>" + escapeHtml(String((result.changingIndexes || []).length)) + " 个</b></div>",
       "</div>",
       "<h3>" + escapeHtml(record.question) + "</h3>",
@@ -895,8 +1026,8 @@
         (result.noChange ? "（静卦）" : " → " + escapeHtml(result.changedName)) +
         "</b><p>本卦第 " + escapeHtml(String(result.originalNumber)) + " 卦</p></div>",
       '<div class="liuyao-two-grid">' +
-        resultHexagramCard("本卦", original, originalPattern, original.brief) +
-        resultHexagramCard("变卦", changed, changedPattern, changed.brief) +
+        resultHexagramCard("本卦 · " + historyLabel + "解读", original, originalPattern, originalReading) +
+        resultHexagramCard("变卦 · " + historyLabel + "解读", changed, changedPattern, changedReading) +
         "</div>",
       '<div class="hexagram-stack">' + result.lines.map(function (line, index) {
         return yaoRowMarkup(line, index, -1);
@@ -906,7 +1037,7 @@
       }).join("") + "</div>",
       '<div class="domain-reading-grid">' + domainGridMarkup(original.domainReadings) + "</div>",
       result.chart ? chartSectionMarkup(result.chart, originalPattern, changedPattern,
-        result.changingIndexes || []) : "",
+        result.changingIndexes || [], true) : "",
       "</div>"
     ].join("");
     return true;
@@ -956,6 +1087,9 @@
     elements.resultButton.addEventListener("click", showResult);
     elements.save.addEventListener("click", saveResult);
     elements.copy.addEventListener("click", copyResult);
+    if (elements.poster) {
+      elements.poster.addEventListener("click", openPoster);
+    }
     elements.restart.addEventListener("click", function () {
       resetFlow();
       elements.question.focus();

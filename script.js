@@ -102,6 +102,106 @@
     }
   };
 
+  /* 每个问题类型拥有独立的牌面落点，避免所有牌共用同一句通用建议。 */
+  const DOMAIN_GUIDANCE = {
+    career: {
+      label: "事业",
+      prefix: "放到事业上看",
+      scene: "工作目标、协作方式与执行节奏",
+      focus: {
+        wands: "主动争取项目、推动协作，并把热情转成明确目标",
+        cups: "团队关系、沟通氛围和用户感受",
+        swords: "信息核实、流程标准和关键决策",
+        pentacles: "资源安排、交付质量和长期积累",
+        major: "方向选择、责任边界和长期信念"
+      },
+      action: {
+        upright: "适合把牌面提示落成一个可交付动作，先明确负责人、截止时间和验收标准。",
+        reversed: "先排查目标含糊、资源不足或沟通失真，再决定是否继续加码。"
+      }
+    },
+    love: {
+      label: "感情",
+      prefix: "放到感情上看",
+      scene: "互动回应、亲密需要与关系边界",
+      focus: {
+        wands: "主动表达、共同体验和关系里的热情",
+        cups: "情绪回应、亲密感与彼此需要",
+        swords: "沟通清晰、边界和事实核对",
+        pentacles: "现实承诺、生活安排和稳定投入",
+        major: "关系阶段、价值观和长期选择"
+      },
+      action: {
+        upright: "适合用一次具体对话或共同安排验证彼此回应，不只停留在猜测。",
+        reversed: "先确认自己的需要和边界，再观察对方是否有持续行动。"
+      }
+    },
+    wealth: {
+      label: "财运",
+      prefix: "放到财务上看",
+      scene: "收入、支出、风险承受力与长期安全感",
+      focus: {
+        wands: "投入节奏、主动开源和风险承受",
+        cups: "情绪消费、共同财务和安全感",
+        swords: "合同条款、信息核实和风险判断",
+        pentacles: "现金流、储蓄和实际回报",
+        major: "长期安全感、价值排序和资源分配"
+      },
+      action: {
+        upright: "先核对预算、现金流和最坏情境，再决定投入比例。",
+        reversed: "避免在焦虑或兴奋中做决定，保留缓冲并核实隐藏成本。"
+      }
+    },
+    study: {
+      label: "学业",
+      prefix: "放到学业上看",
+      scene: "专注状态、学习方法和阶段目标",
+      focus: {
+        wands: "行动力、练习热情和项目实践",
+        cups: "兴趣、状态和同伴支持",
+        swords: "理解、逻辑和学习方法",
+        pentacles: "基础训练、时间投入和成果积累",
+        major: "目标方向、学习动机和阶段选择"
+      },
+      action: {
+        upright: "把大目标拆成今天能完成的学习单元，并记录反馈。",
+        reversed: "先修复节奏和环境，减少同时推进的任务，再回到基础。"
+      }
+    },
+    social: {
+      label: "人际",
+      prefix: "放到人际上看",
+      scene: "沟通立场、信任建立与关系距离",
+      focus: {
+        wands: "主动连接、共同行动和群体氛围",
+        cups: "情感支持、共情和关系亲疏",
+        swords: "沟通边界、误会澄清和立场差异",
+        pentacles: "实际互助、承诺兑现和资源往来",
+        major: "关系模式、角色位置和长期价值"
+      },
+      action: {
+        upright: "适合用清楚、温和的表达推进一次关键沟通。",
+        reversed: "减少猜测和过度付出，先观察持续行动再调整距离。"
+      }
+    },
+    general: {
+      label: "综合",
+      prefix: "从整体来看",
+      scene: "现实条件、情绪状态与可执行选择",
+      focus: {
+        wands: "行动方向、热情和推进节奏",
+        cups: "情感需要、关系和支持系统",
+        swords: "判断、沟通和选择方式",
+        pentacles: "资源、身体和现实基础",
+        major: "价值排序、阶段主题和长期方向"
+      },
+      action: {
+        upright: "先选一件今天能落实的小事，让理解进入现实。",
+        reversed: "先承认内在阻力，减少勉强推进，再重新选择下一步。"
+      }
+    }
+  };
+
   const QUESTION_EXAMPLES = {
     love: [
       "我该如何理解这段关系近期出现的变化？",
@@ -357,6 +457,7 @@
     readingQuestion: document.getElementById("reading-question"),
     readingSummary: document.getElementById("reading-summary"),
     readingCards: document.getElementById("reading-cards"),
+    tarotPoster: document.getElementById("tarot-poster"),
     saveReading: document.getElementById("save-reading"),
     restartReading: document.getElementById("restart-reading"),
     historyOpen: document.getElementById("history-open"),
@@ -733,24 +834,32 @@
       return;
     }
 
-    state.drawn = [];
-    state.fanDeck = state.deck.slice();
-    state.selectedFanIndexes = [];
-    state.revealMode = false;
-    state.saved = false;
-    state.drawing = false;
-    elements.drawStepLabel.textContent = "STEP 04 · 抽牌";
-    elements.drawTitle.textContent = "从扇形牌阵中凭直觉选择";
-    elements.drawActionTitle.textContent = "点击任意牌背";
-    elements.drawActionCopy.textContent = "牌不会凭空出现。请凭第一直觉选择，直到填满所有牌位槽。";
-    elements.fanArea.hidden = false;
-    elements.startReveal.hidden = false;
-    elements.startReveal.disabled = true;
-    elements.readingCta.hidden = true;
-    elements.drawFinish.hidden = true;
-    showView("draw");
-    renderFan();
-    renderDrawView();
+    function beginDraw() {
+      state.drawn = [];
+      state.fanDeck = state.deck.slice();
+      state.selectedFanIndexes = [];
+      state.revealMode = false;
+      state.saved = false;
+      state.drawing = false;
+      elements.drawStepLabel.textContent = "STEP 04 · 抽牌";
+      elements.drawTitle.textContent = "从扇形牌阵中凭直觉选择";
+      elements.drawActionTitle.textContent = "点击任意牌背";
+      elements.drawActionCopy.textContent = "牌不会凭空出现。请凭第一直觉选择，直到填满所有牌位槽。";
+      elements.fanArea.hidden = false;
+      elements.startReveal.hidden = false;
+      elements.startReveal.disabled = true;
+      elements.readingCta.hidden = true;
+      elements.drawFinish.hidden = true;
+      showView("draw");
+      renderFan();
+      renderDrawView();
+    }
+
+    if (window.RitualPause && typeof window.RitualPause.show === "function") {
+      window.RitualPause.show(beginDraw);
+    } else {
+      beginDraw();
+    }
   }
 
   function fanCardWidth() {
@@ -1052,15 +1161,27 @@
     return reversed ? card.meaningReversed : card.meaningUpright;
   }
 
-  function buildPositionInterpretation(item, index, spread, questionType) {
-    const position = spread.positions[index];
-    const keywordText = keywordsFor(item.card, item.reversed).join("、");
-    const orientationText = item.reversed ? "逆位" : "正位";
-    const typeAdvice = QUESTION_TYPES[questionType].advice;
+  /* 按「牌面 + 正逆位 + 问题类型」组合取用细分解读，而不是只追加一句通用建议。 */
+  function buildDomainReading(card, reversed, questionType) {
+    const guidance = DOMAIN_GUIDANCE[questionType] || DOMAIN_GUIDANCE.general;
+    const keywords = keywordsFor(card, reversed);
+    const focus = guidance.focus[card.suitKey || "major"] || guidance.focus.major;
+    const action = reversed ? guidance.action.reversed : guidance.action.upright;
 
     return (
-      "在“" + position.name + "”这个位置上，" + item.card.name + "以" + orientationText + "出现，关键词是" +
-      keywordText + "。" + meaningFor(item.card, item.reversed) + " " + position.prompt + " " + typeAdvice
+      guidance.prefix + "，这张牌把重点放在“" + keywords[0] + "”与“" + keywords[1] + "”。" +
+      meaningFor(card, reversed) + " 在" + guidance.scene + "上，可以关注" + focus + "；" + action
+    );
+  }
+
+  function buildPositionInterpretation(item, index, spread, questionType) {
+    const position = spread.positions[index];
+    const orientationText = item.reversed ? "逆位" : "正位";
+    const domainReading = buildDomainReading(item.card, item.reversed, questionType);
+
+    return (
+      "在“" + position.name + "”这个位置上，" + item.card.name + "以" + orientationText + "出现。" +
+      domainReading + " " + position.prompt
     );
   }
 
@@ -1270,6 +1391,37 @@
     return true;
   }
 
+  function openTarotPoster() {
+    if (!state.spread || state.drawn.length !== state.spread.count ||
+      !state.drawn.every(function (item) { return item.revealed; })) {
+      showToast("请先翻开全部牌面，再生成分享海报。");
+      return;
+    }
+    if (!window.PosterKit) {
+      showToast("海报功能暂时不可用，请刷新页面后重试。");
+      return;
+    }
+    const summary = state.summary.length ? state.summary : [""];
+    window.PosterKit.open({
+      module: "tarot",
+      moduleLabel: "塔罗牌占卜",
+      eyebrow: QUESTION_TYPES[state.questionType].label + "占问",
+      question: state.question,
+      headline: state.spread.name,
+      subline: QUESTION_TYPES[state.questionType].label + " · " +
+        state.drawn.length + " 张牌 · " + state.spread.positions[0].name + "起",
+      rows: state.drawn.map(function (item, index) {
+        return {
+          label: state.spread.positions[index].name,
+          value: item.card.name,
+          note: item.reversed ? "逆位" : "正位"
+        };
+      }),
+      summary: [summary[2] || summary[0], summary[summary.length - 1]],
+      date: new Date().toISOString()
+    });
+  }
+
   function saveCurrentReading() {
     if (!state.summary.length || state.saved) {
       return;
@@ -1389,6 +1541,7 @@
 
     const summary = Array.isArray(record.summary) ? record.summary : [];
     const type = QUESTION_TYPES[record.questionType] || QUESTION_TYPES.general;
+    const questionTypeKey = QUESTION_TYPES[record.questionType] ? record.questionType : "general";
     const recordType = normalizeRecordType(record);
 
     if (recordType !== "tarot" && window.ExtraDivination && typeof window.ExtraDivination.renderHistoryDetail === "function") {
@@ -1422,7 +1575,7 @@
           '<div class="mini-card">' + miniCardMarkup(item.card, item.reversed) + "</div>",
           "<div>",
           "<h3>" + escapeHtml(position.name + " · " + item.card.name + (item.reversed ? " · 逆位" : " · 正位")) + "</h3>",
-          "<p>" + escapeHtml(meaningFor(item.card, item.reversed)) + "</p>",
+          "<p>" + escapeHtml(buildDomainReading(item.card, item.reversed, questionTypeKey)) + "</p>",
           "</div>",
           "</div>"
         ].join("");
@@ -1558,6 +1711,9 @@
     elements.startReveal.addEventListener("click", startRevealMode);
     elements.readingCta.addEventListener("click", showReading);
     elements.restartReading.addEventListener("click", resetReading);
+    if (elements.tarotPoster) {
+      elements.tarotPoster.addEventListener("click", openTarotPoster);
+    }
     elements.saveReading.addEventListener("click", saveCurrentReading);
 
     elements.drawGrid.addEventListener("click", function (event) {
@@ -1654,7 +1810,11 @@
     closeDialog: closeDialog,
     formatDate: formatDate,
     escapeHtml: escapeHtml,
-    createRecordId: createRecordId
+    createRecordId: createRecordId,
+    domainReadingFor: function (cardId, reversed, questionType) {
+      const card = cardById.get(cardId);
+      return card ? buildDomainReading(card, Boolean(reversed), questionType) : "";
+    }
   };
 
   init();

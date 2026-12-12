@@ -240,7 +240,9 @@
   border: 1px solid var(--line-soft);
   border-radius: 8px;
   padding: 20px;
-  background: linear-gradient(145deg, rgba(19, 22, 43, 0.9), rgba(9, 11, 25, 0.86));
+  background: linear-gradient(145deg, rgba(19, 22, 43, 0.62), rgba(9, 11, 25, 0.52));
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
 }
 
 .liuren-three-card .dimension {

@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="liuren-enhanced.css">
   <link rel="stylesheet" href="liuyao-enhanced.css">
   <link rel="stylesheet" href="liuyao-chart.css">
+  <link rel="stylesheet" href="error-guard.css">
+  <script src="error-guard.js"></script>
 </head>
 <body>
   <div class="star-field" aria-hidden="true"></div>
@@ -287,6 +289,7 @@
       <div class="reading-card-list" id="reading-cards"></div>
 
       <div class="reading-actions">
+        <button class="secondary-button" id="tarot-poster" type="button">生成分享海报</button>
         <button class="secondary-button" id="save-reading" type="button">保存本次记录</button>
         <button class="primary-button" id="restart-reading" type="button">重新占卜</button>
       </div>
@@ -434,6 +437,7 @@
       <div class="extra-step" id="liuren-step-result" hidden>
         <div id="liuren-result"></div>
         <div class="result-actions">
+          <button class="secondary-button" id="liuren-poster" type="button">生成分享海报</button>
           <button class="secondary-button" id="liuren-copy" type="button">复制解读文本</button>
           <button class="secondary-button" id="liuren-save" type="button">保存本次记录</button>
           <button class="primary-button" id="liuren-restart" type="button">重新起课</button>
@@ -535,6 +539,7 @@
       <div class="extra-step" id="liuyao-step-result" hidden>
         <div id="liuyao-result"></div>
         <div class="result-actions">
+          <button class="secondary-button" id="liuyao-poster" type="button">生成分享海报</button>
           <button class="secondary-button" id="liuyao-copy" type="button">复制解读文本</button>
           <button class="secondary-button" id="liuyao-save" type="button">保存本次记录</button>
           <button class="primary-button" id="liuyao-restart" type="button">重新起卦</button>
@@ -546,6 +551,19 @@
   <footer class="site-footer">
     <p>本工具仅供传统文化体验、娱乐与自我反思，不构成医疗、法律、投资、婚恋等专业建议；请理性看待。</p>
   </footer>
+
+  <div class="ritual-pause" id="ritual-pause" role="dialog" aria-modal="true"
+    aria-labelledby="ritual-pause-title" aria-describedby="ritual-pause-note" hidden>
+    <div class="ritual-pause-backdrop" aria-hidden="true"></div>
+    <div class="ritual-pause-panel" tabindex="-1">
+      <span class="ritual-pause-sigil" aria-hidden="true">✦</span>
+      <p class="eyebrow">PAUSE · 静心</p>
+      <h2 id="ritual-pause-title">深呼吸，在心中默念你的问题</h2>
+      <div class="ritual-pause-count" id="ritual-pause-count" aria-live="polite">3</div>
+      <p class="ritual-pause-note" id="ritual-pause-note">让注意力回到呼吸，也回到你真正想问的事。</p>
+      <div class="ritual-pause-progress" aria-hidden="true"><span id="ritual-pause-bar"></span></div>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
@@ -578,7 +596,27 @@
     <div id="history-detail-content"></div>
   </dialog>
 
+  <dialog class="modal poster-modal" id="poster-dialog" aria-labelledby="poster-title">
+    <div class="modal-header">
+      <div>
+        <p class="eyebrow">SHARE POSTER</p>
+        <h2 id="poster-title">分享这张占卜</h2>
+      </div>
+      <button class="icon-button" id="poster-close" type="button" aria-label="关闭海报">×</button>
+    </div>
+    <div class="poster-preview">
+      <canvas id="poster-canvas" class="poster-canvas" aria-label="占卜分享海报预览"></canvas>
+    </div>
+    <p class="poster-hint" id="poster-hint">海报内部像素已按设备像素比放大，保存后在高清屏上依旧清晰。</p>
+    <div class="poster-actions">
+      <button class="secondary-button" id="poster-dismiss" type="button">稍后再说</button>
+      <button class="primary-button" id="poster-download" type="button">保存图片</button>
+    </div>
+  </dialog>
+
   <script src="tarot-data.js"></script>
+  <script src="ritual-pause.js"></script>
+  <script src="poster-kit.js"></script>
   <script src="script.js"></script>
   <script src="audio-kit.js"></script>
   <script src="typewriter-kit.js"></script>

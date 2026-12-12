@@ -26,7 +26,9 @@
 
 html {
   min-width: 320px;
-  background: var(--bg-deep);
+  background:
+    linear-gradient(180deg, rgba(18, 17, 43, 0.88), rgba(5, 6, 15, 0.98) 58%, #04050b),
+    var(--bg);
   scroll-behavior: smooth;
 }
 
@@ -36,9 +38,7 @@ body {
   overflow-x: hidden;
   color: var(--text);
   font-family: var(--font-ui);
-  background:
-    linear-gradient(180deg, rgba(18, 17, 43, 0.88), rgba(5, 6, 15, 0.98) 58%, #04050b),
-    var(--bg);
+  background: transparent;
   line-height: 1.65;
 }
 
@@ -80,13 +80,61 @@ button:disabled {
   background-size: 173px 173px, 241px 241px, 307px 307px;
 }
 
+/* 第二层星点：极慢明暗呼吸，叠加极轻的漂移，避免背景完全静止。 */
+.star-field::before {
+  content: "";
+  position: absolute;
+  inset: -48px;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1px, transparent 1.4px),
+    radial-gradient(circle, rgba(215, 180, 106, 0.9) 0 1.1px, transparent 1.6px),
+    radial-gradient(circle, rgba(157, 174, 255, 0.72) 0 0.8px, transparent 1.2px);
+  background-position: 37px 61px, 129px 17px, 83px 149px;
+  background-size: 211px 211px, 317px 317px, 389px 389px;
+  opacity: 0.4;
+  animation: starTwinkle 8.6s ease-in-out infinite, starDrift 190s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+/* 第三层星点与冷色薄雾：用不同节奏闪烁，形成错落的微光。 */
 .star-field::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
+    radial-gradient(1.4px 1.4px at 13% 27%, rgba(255, 255, 255, 0.72), transparent 62%),
+    radial-gradient(1.2px 1.2px at 29% 71%, rgba(215, 180, 106, 0.68), transparent 62%),
+    radial-gradient(1.1px 1.1px at 46% 16%, rgba(255, 255, 255, 0.55), transparent 62%),
+    radial-gradient(1.5px 1.5px at 63% 48%, rgba(157, 174, 255, 0.62), transparent 62%),
+    radial-gradient(1.1px 1.1px at 75% 83%, rgba(255, 255, 255, 0.58), transparent 62%),
+    radial-gradient(1.3px 1.3px at 88% 31%, rgba(215, 180, 106, 0.6), transparent 62%),
     linear-gradient(90deg, transparent, rgba(215, 180, 106, 0.035), transparent),
     linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 32%, rgba(210, 186, 255, 0.035));
+  opacity: 0.72;
+  animation: starTwinkleAlt 12.7s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% { opacity: 0.12; }
+  26% { opacity: 0.66; }
+  47% { opacity: 0.22; }
+  68% { opacity: 0.52; }
+  84% { opacity: 0.78; }
+}
+
+@keyframes starTwinkleAlt {
+  0%,
+  100% { opacity: 0.5; }
+  38% { opacity: 0.85; }
+  61% { opacity: 0.4; }
+  79% { opacity: 0.7; }
+}
+
+@keyframes starDrift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-26px, 20px, 0); }
 }
 
 .site-header {
@@ -759,7 +807,9 @@ textarea:focus {
   gap: 3px;
   border: 1px solid var(--line-soft);
   border-radius: 6px;
-  background: rgba(16, 19, 38, 0.78);
+  background: rgba(16, 19, 38, 0.58);
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
   cursor: pointer;
   transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
 }
@@ -844,7 +894,9 @@ textarea:focus {
   border: 1px solid var(--line-soft);
   border-radius: 8px;
   padding: 22px;
-  background: linear-gradient(145deg, rgba(19, 22, 43, 0.94), rgba(10, 12, 27, 0.9));
+  background: linear-gradient(145deg, rgba(19, 22, 43, 0.62), rgba(10, 12, 27, 0.54));
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
   text-align: left;
   cursor: pointer;
   transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
@@ -857,7 +909,7 @@ textarea:focus {
 
 .spread-option.is-selected {
   border-color: var(--gold);
-  background: linear-gradient(145deg, rgba(35, 32, 48, 0.96), rgba(15, 14, 29, 0.94));
+  background: linear-gradient(145deg, rgba(35, 32, 48, 0.72), rgba(15, 14, 29, 0.62));
 }
 
 .spread-option-top {
@@ -1578,6 +1630,226 @@ textarea:focus {
   text-align: center;
 }
 
+/* ---------- 起卦 / 抽牌前的 3 秒静心层 ---------- */
+
+body.ritual-pause-open {
+  overflow: hidden;
+}
+
+.ritual-pause {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 240ms ease, visibility 240ms ease;
+}
+
+.ritual-pause[hidden] {
+  display: none;
+}
+
+.ritual-pause.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.ritual-pause-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(215, 180, 106, 0.12), transparent 28%),
+    radial-gradient(circle at 82% 76%, rgba(122, 116, 196, 0.18), transparent 34%),
+    radial-gradient(circle at 50% 46%, rgba(34, 38, 74, 0.86), rgba(4, 5, 12, 0.96) 72%);
+  backdrop-filter: blur(8px);
+}
+
+.ritual-pause-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.65;
+  background-image:
+    radial-gradient(1.5px 1.5px at 14% 24%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 31% 68%, rgba(215, 180, 106, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 47% 18%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 63% 42%, rgba(255, 255, 255, 0.4), transparent 60%),
+    radial-gradient(1px 1px at 72% 82%, rgba(215, 180, 106, 0.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 88% 33%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 24% 88%, rgba(255, 255, 255, 0.4), transparent 60%),
+    radial-gradient(1px 1px at 55% 62%, rgba(255, 255, 255, 0.35), transparent 60%);
+  animation: ritualPauseDrift 14s ease-in-out infinite alternate,
+    ritualPauseTwinkle 8s ease-in-out infinite;
+}
+
+@keyframes ritualPauseTwinkle {
+  0%,
+  100% { opacity: 0.45; }
+  36% { opacity: 0.8; }
+  64% { opacity: 0.35; }
+  82% { opacity: 0.68; }
+}
+
+@keyframes ritualPauseDrift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-10px); }
+}
+
+.ritual-pause-panel {
+  position: relative;
+  z-index: 1;
+  width: min(460px, 100%);
+  padding: 42px 34px 30px;
+  border: 1px solid rgba(215, 180, 106, 0.34);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(26, 29, 54, 0.96), rgba(9, 11, 24, 0.98));
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 60px rgba(215, 180, 106, 0.08);
+  text-align: center;
+  overflow: hidden;
+  outline: none;
+  transform: translateY(16px) scale(0.96);
+  transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ritual-pause.is-visible .ritual-pause-panel {
+  transform: translateY(0) scale(1);
+}
+
+.ritual-pause-panel::before,
+.ritual-pause-panel::after {
+  content: "";
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(215, 180, 106, 0.4);
+  pointer-events: none;
+}
+
+.ritual-pause-panel::before {
+  top: 12px;
+  left: 12px;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 4px;
+}
+
+.ritual-pause-panel::after {
+  right: 12px;
+  bottom: 12px;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: 4px;
+}
+
+.ritual-pause-sigil {
+  display: inline-grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(215, 180, 106, 0.45);
+  border-radius: 50%;
+  color: var(--gold-bright);
+  font-size: 22px;
+  line-height: 1;
+  box-shadow:
+    0 0 24px rgba(215, 180, 106, 0.22),
+    inset 0 0 18px rgba(215, 180, 106, 0.12);
+  animation: ritualPauseSpin 9s linear infinite;
+}
+
+@keyframes ritualPauseSpin {
+  to { transform: rotate(360deg); }
+}
+
+.ritual-pause-panel .eyebrow {
+  margin: 0;
+  color: var(--gold);
+  letter-spacing: 0.22em;
+}
+
+.ritual-pause-panel h2 {
+  margin: 12px auto 20px;
+  max-width: 20ch;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 4.6vw, 27px);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+}
+
+.ritual-pause-count {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: clamp(52px, 10vw, 68px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--gold-bright);
+  text-shadow: 0 0 28px rgba(215, 180, 106, 0.45);
+}
+
+.ritual-pause-count.is-tick {
+  animation: ritualPauseTick 900ms ease-out;
+}
+
+@keyframes ritualPauseTick {
+  0% { transform: scale(0.72); opacity: 0.2; }
+  35% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.ritual-pause-note {
+  margin: 14px auto 24px;
+  max-width: 27ch;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.ritual-pause-progress {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.ritual-pause-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgba(215, 180, 106, 0.4), var(--gold-bright));
+  box-shadow: 0 0 12px rgba(215, 180, 106, 0.6);
+}
+
+@media (max-width: 520px) {
+  .ritual-pause {
+    padding: 18px;
+  }
+
+  .ritual-pause-panel {
+    padding: 34px 22px 26px;
+  }
+
+  .ritual-pause-sigil {
+    width: 48px;
+    height: 48px;
+    font-size: 18px;
+  }
+
+  .ritual-pause-note {
+    max-width: 24ch;
+  }
+}
+
 .toast {
   position: fixed;
   z-index: 100;
@@ -1635,6 +1907,68 @@ textarea:focus {
 .modal-header h2 {
   margin: 0;
   font-size: 25px;
+}
+
+/* 分享海报弹窗 */
+.poster-modal {
+  width: min(486px, calc(100% - 20px));
+  max-height: calc(100vh - 24px);
+}
+
+.poster-modal .modal-header {
+  position: static;
+}
+
+.poster-preview {
+  display: grid;
+  place-items: center;
+  padding: 18px 18px 8px;
+  background:
+    radial-gradient(circle at 50% 0, rgba(215, 180, 106, 0.08), transparent 58%),
+    rgba(5, 6, 15, 0.56);
+}
+
+.poster-canvas {
+  display: block;
+  width: min(100%, 396px);
+  height: auto;
+  border: 1px solid rgba(215, 180, 106, 0.24);
+  border-radius: 12px;
+  background: #0a0d1e;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.52);
+}
+
+.poster-hint {
+  margin: 12px 24px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.poster-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 22px 22px;
+}
+
+@media (max-width: 480px) {
+  .poster-preview {
+    padding: 14px 14px 4px;
+  }
+
+  .poster-canvas {
+    width: min(100%, 292px);
+  }
+
+  .poster-actions {
+    flex-direction: column-reverse;
+  }
+
+  .poster-actions button {
+    width: 100%;
+  }
 }
 
 .history-list {

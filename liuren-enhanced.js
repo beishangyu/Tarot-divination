@@ -170,6 +170,7 @@
     elements.calculateBack = document.getElementById("liuren-calculate-back");
     elements.resultButton = document.getElementById("liuren-result-button");
     elements.result = document.getElementById("liuren-result");
+    elements.poster = document.getElementById("liuren-poster");
     elements.copy = document.getElementById("liuren-copy");
     elements.save = document.getElementById("liuren-save");
     elements.restart = document.getElementById("liuren-restart");
@@ -678,37 +679,52 @@
   }
 
   function startCalculation() {
-    if (state.method === "time") {
-      if (!elements.lunarConfirm.checked) {
-        tarotApi.showToast("请先确认简化农历日期。");
-        elements.lunarConfirm.focus();
-        return;
-      }
-      state.time = Object.assign({}, readTimeValues(), {
-        confirmed: true,
-        source: state.time.source
-      });
-      state.calculation = buildTimeCalculation();
-    } else if (state.method === "number") {
-      const values = readNumberValues();
-      if (!values.every(function (value) { return Number.isInteger(value) && value > 0; })) {
-        tarotApi.showToast("请输入三个正整数。");
-        return;
-      }
-      state.numbers = values;
-      state.calculation = buildNumberCalculation();
-    } else {
+    if (state.method !== "time" && state.method !== "number") {
       tarotApi.showToast("请先选择起课方式。");
       return;
     }
 
-    state.result = null;
-    state.saved = false;
-    elements.calculateTitle.textContent = state.calculation.methodLabel + "计算过程";
-    elements.calculateStatus.textContent = "正在展示三步落宫计算。";
-    playSound("wheel");
-    setStep("calculate");
-    renderCalculation();
+    if (state.method === "time" && !elements.lunarConfirm.checked) {
+      tarotApi.showToast("请先确认简化农历日期。");
+      elements.lunarConfirm.focus();
+      return;
+    }
+
+    let numberValues = null;
+    if (state.method === "number") {
+      numberValues = readNumberValues();
+      if (!numberValues.every(function (value) { return Number.isInteger(value) && value > 0; })) {
+        tarotApi.showToast("请输入三个正整数。");
+        return;
+      }
+    }
+
+    function beginCalculation() {
+      if (state.method === "time") {
+        state.time = Object.assign({}, readTimeValues(), {
+          confirmed: true,
+          source: state.time.source
+        });
+        state.calculation = buildTimeCalculation();
+      } else {
+        state.numbers = numberValues;
+        state.calculation = buildNumberCalculation();
+      }
+
+      state.result = null;
+      state.saved = false;
+      elements.calculateTitle.textContent = state.calculation.methodLabel + "计算过程";
+      elements.calculateStatus.textContent = "正在展示三步落宫计算。";
+      playSound("wheel");
+      setStep("calculate");
+      renderCalculation();
+    }
+
+    if (window.RitualPause && typeof window.RitualPause.show === "function") {
+      window.RitualPause.show(beginCalculation);
+    } else {
+      beginCalculation();
+    }
   }
 
   function palaceData(palace) {
@@ -752,18 +768,20 @@
         calculation.methodLabel + "，计算过程已经固定。",
       "第一宫“起因 / 天时”为" + first.name + "，五行属" + first.element + "，倾向" +
         first.fortune + "。这表示事情开始时带有“" + first.keywords.slice(0, 3).join("、") +
-        "”的特点，" + first.stateDescription,
+        "”的特点。" + (first.areas[state.type] || first.areas.general),
       "第二宫“过程 / 地利”为" + second.name + "，五行属" + second.element + "，倾向" +
         second.fortune + "。过程更容易呈现“" + second.keywords.slice(0, 3).join("、") +
-        "”的状态，" + second.stateDescription,
+        "”的状态。" + (second.areas[state.type] || second.areas.general),
       "第三宫“结果 / 人和”为" + third.name + "，五行属" + third.element + "，倾向" +
-        third.fortune + "。" + finalSpecial + " " + trend,
+        third.fortune + "。" + finalSpecial + " " + (third.areas[state.type] || third.areas.general) + " " + trend,
       "三宫组合提示：" + combination + " 结合" + type.label +
         "占问，" + (third.areas[state.type] || third.areas.general) + " " +
         "可执行建议：" + third.advice
     ];
 
     return {
+      questionType: state.type,
+      questionTypeLabel: type.label,
       method: calculation.method,
       methodLabel: calculation.methodLabel,
       inputs: calculation.inputs,
@@ -779,8 +797,9 @@
     };
   }
 
-  function palaceCardMarkup(item, index) {
+  function palaceCardMarkup(item, index, readingLabel) {
     const dimensions = ["第一宫 · 起因 / 天时", "第二宫 · 过程 / 地利", "第三宫 · 结果 / 人和"];
+    const label = readingLabel || typeLabel();
     return [
       '<article class="liuren-three-card">',
       '<span class="dimension">' + escapeHtml(dimensions[index]) + "</span>",
@@ -790,7 +809,8 @@
       '<div class="result-tags">' + item.keywords.map(function (keyword) {
         return "<span>" + escapeHtml(keyword) + "</span>";
       }).join("") + "</div>",
-      '<p class="method-hint">' + escapeHtml(item.typeAdvice) + "</p>",
+      '<p class="method-hint"><b>' + escapeHtml(label) + "视角：</b>" +
+        escapeHtml(item.typeAdvice) + "</p>",
       "</article>"
     ].join("");
   }
@@ -830,7 +850,9 @@
       '<div class="result-seal">三宫<br>已定</div>',
       "</article>",
       '<section class="result-section result-palaces-section"><h4>三宫分位</h4><div class="liuren-three-grid">' +
-        result.palaces.map(palaceCardMarkup).join("") + "</div></section>",
+        result.palaces.map(function (item, index) {
+          return palaceCardMarkup(item, index, typeLabel());
+        }).join("") + "</div></section>",
       '<section class="result-section"><h4>起课计算过程</h4><div class="calculation-step-list">' +
         calculationHistoryMarkup(result) + "</div></section>",
       '<section class="result-section typewriter-section">' +
@@ -899,6 +921,35 @@
     elements.save.disabled = true;
     elements.save.textContent = "已保存到历史记录";
     tarotApi.showToast("小六壬占课已保存。");
+  }
+
+  function openPoster() {
+    if (!state.result) {
+      tarotApi.showToast("请先完成起课计算，再生成分享海报。");
+      return;
+    }
+    if (!window.PosterKit) {
+      tarotApi.showToast("海报功能暂时不可用，请刷新页面后重试。");
+      return;
+    }
+    const result = state.result;
+    window.PosterKit.open({
+      module: "liuren",
+      moduleLabel: "小六壬占课",
+      eyebrow: typeLabel() + "占问",
+      question: state.question,
+      headline: result.resultName,
+      subline: typeLabel() + " · " + result.methodLabel,
+      rows: result.palaces.map(function (palace, index) {
+        return {
+          label: ["起因", "过程", "结果"][index],
+          value: palace.name,
+          note: palace.fortune
+        };
+      }),
+      summary: [result.trend, result.summary[result.summary.length - 1]],
+      date: currentIso()
+    });
   }
 
   function copyResult() {
@@ -996,7 +1047,9 @@
       "<h3>" + escapeHtml(record.question) + "</h3>",
       '<div class="extra-history-result"><b>' + escapeHtml(result.resultName || record.resultName) +
         "</b><p>" + escapeHtml(result.trend || "三宫已保存") + "</p></div>",
-      '<div class="liuren-three-grid">' + result.palaces.map(palaceCardMarkup).join("") + "</div>",
+      '<div class="liuren-three-grid">' + result.palaces.map(function (item, index) {
+        return palaceCardMarkup(item, index, record.questionTypeLabel || result.questionTypeLabel || "综合");
+      }).join("") + "</div>",
       '<div class="calculation-step-list">' + calculationHistoryMarkup(result) + "</div>",
       '<div class="extra-history-summary">' + (record.summary || []).map(function (paragraph) {
         return "<p>" + escapeHtml(paragraph) + "</p>";
@@ -1091,6 +1144,9 @@
     elements.resultButton.addEventListener("click", showResult);
     elements.save.addEventListener("click", saveResult);
     elements.copy.addEventListener("click", copyResult);
+    if (elements.poster) {
+      elements.poster.addEventListener("click", openPoster);
+    }
     elements.restart.addEventListener("click", function () {
       resetFlow();
       elements.question.focus();

@@ -135,6 +135,20 @@ const scenarios = [
         await page.evaluate("return !document.getElementById('view-hub').hidden && document.getElementById('view-welcome').hidden;"));
       check("总界面包含三个模块入口",
         await page.evaluate("return document.querySelectorAll('#view-hub .home-module-card').length === 3;"));
+      check("星空背景启用慢速闪烁与漂移",
+        await page.evaluate(`
+          var star = document.querySelector('.star-field');
+          var before = getComputedStyle(star, '::before');
+          var after = getComputedStyle(star, '::after');
+          return before.animationName.indexOf('starTwinkle') > -1 &&
+            before.animationName.indexOf('starDrift') > -1 &&
+            after.animationName.indexOf('starTwinkleAlt') > -1;`));
+      check("总界面模块卡片启用玻璃模糊",
+        await page.evaluate(`
+          var card = document.querySelector('#view-hub .home-module-card');
+          var style = getComputedStyle(card);
+          var filter = style.backdropFilter || style.webkitBackdropFilter || '';
+          return filter.indexOf('blur') > -1;`));
       check("塔罗预览不再占据总界面",
         await page.evaluate("return !!document.querySelector('#view-hub') && !document.querySelector('#view-welcome .home-modules') && !document.querySelector('#view-hub .preview-deck');"));
 
@@ -170,16 +184,47 @@ const scenarios = [
       await sleep(150);
       check("塔罗进入提问步骤",
         await page.evaluate("return !document.getElementById('view-question').hidden;"));
+      check("塔罗提问选项启用玻璃模糊",
+        await page.evaluate(`
+          var style = getComputedStyle(document.querySelector('#view-question .choice-option'));
+          var filter = style.backdropFilter || style.webkitBackdropFilter || '';
+          return filter.indexOf('blur') > -1;`));
 
       await page.evaluate(`
         var input = document.getElementById('question-input');
         input.value = '我该如何理解当前的工作机会？';
         input.dispatchEvent(new Event('input', {bubbles:true}));
+        document.querySelector('[data-question-type="career"]').click();
         document.getElementById('question-next').click();
         return true;`);
       await sleep(150);
+      check("塔罗解读按事业类型取用细分文案",
+        await page.evaluate(`
+          var types = ['career', 'love', 'wealth', 'study', 'social', 'general'];
+          var prefixes = {
+            career: '放到事业上看',
+            love: '放到感情上看',
+            wealth: '放到财务上看',
+            study: '放到学业上看',
+            social: '放到人际上看',
+            general: '从整体来看'
+          };
+          var readings = types.map(function (type) {
+            return window.TarotApp.domainReadingFor('major-0', false, type);
+          });
+          var unique = readings.filter(function (text, index) {
+            return readings.indexOf(text) === index;
+          });
+          return readings.every(function (text, index) {
+            return text.indexOf(prefixes[types[index]]) > -1 && text.indexOf('新的开始') > -1;
+          }) && unique.length === types.length;`));
       check("塔罗进入牌阵步骤",
         await page.evaluate("return !document.getElementById('view-spread').hidden;"));
+      check("塔罗牌阵选项启用玻璃模糊",
+        await page.evaluate(`
+          var style = getComputedStyle(document.querySelector('#view-spread .spread-option'));
+          var filter = style.backdropFilter || style.webkitBackdropFilter || '';
+          return filter.indexOf('blur') > -1;`));
 
       await page.evaluate("document.getElementById('spread-next').click(); return true;");
       await sleep(150);
@@ -193,7 +238,18 @@ const scenarios = [
       await page.evaluate("document.getElementById('merge-deck-button').click(); return true;");
       await sleep(1200);
       await page.evaluate("document.getElementById('to-draw-button').click(); return true;");
-      await sleep(300);
+      await sleep(120);
+      check("塔罗抽牌前显示静心层",
+        await page.evaluate(`
+          var overlay = document.getElementById('ritual-pause');
+          var title = document.getElementById('ritual-pause-title');
+          return !overlay.hidden && overlay.classList.contains('is-visible') &&
+            title.textContent.indexOf('深呼吸，在心中默念你的问题') > -1;`));
+      check("静心层从 3 开始倒计时",
+        await page.evaluate("return document.getElementById('ritual-pause-count').textContent === '3';"));
+      await sleep(3300);
+      check("静心层 3 秒后关闭",
+        await page.evaluate("var overlay = document.getElementById('ritual-pause'); return overlay.hidden && !overlay.classList.contains('is-visible');"));
       check("塔罗扇形牌阵已展开",
         await page.evaluate("return document.querySelectorAll('#fan-deck [data-fan-index]').length > 0;"));
       check("塔罗扇形牌阵适配单屏宽度",
@@ -227,6 +283,8 @@ const scenarios = [
       await sleep(400);
       check("塔罗解读已生成",
         await page.evaluate("return document.getElementById('reading-cards').children.length > 0;"));
+      check("塔罗牌面解读使用所选事业文案",
+        await page.evaluate("var p = document.querySelector('#reading-cards .reading-content > p'); return !!p && p.textContent.indexOf('放到事业上看') > -1 && p.textContent.indexOf('工作目标') > -1;"));
       check("塔罗综合解读启用打字机",
         await page.evaluate("return !!document.querySelector('.summary-panel .typewriter-skip');"));
       await page.evaluate(`
@@ -252,6 +310,30 @@ const scenarios = [
       check("塔罗二次跳过打字无重复按钮",
         await page.evaluate("var s = document.getElementById('reading-summary'); return !document.querySelector('.summary-panel .typewriter-skip') && s.textContent.indexOf('重新生成的第一段解读') > -1;"));
 
+      await page.evaluate("document.getElementById('tarot-poster').click(); return true;");
+      await sleep(200);
+      check("塔罗可生成分享海报",
+        await page.evaluate("return document.getElementById('poster-dialog').hasAttribute('open');"));
+      const expectedDpr = await page.evaluate("return Math.max(2, Math.min(3, window.devicePixelRatio || 1));");
+      const posterMetrics = await page.evaluate("return window.PosterKit.getMetrics();");
+      check("海报画布按设备像素比放大",
+        !!posterMetrics && posterMetrics.dpr === expectedDpr &&
+        posterMetrics.width === Math.round(540 * expectedDpr) &&
+        posterMetrics.height === Math.round(720 * expectedDpr),
+        posterMetrics ? posterMetrics.width + " × " + posterMetrics.height + " @x" + posterMetrics.dpr : "无数据");
+      check("海报内容已绘制",
+        await page.evaluate("return document.getElementById('poster-canvas').toDataURL('image/png').length > 4000;"));
+      check("海报可导出 PNG",
+        await page.evaluate(`return new Promise(function (resolve) {
+          document.getElementById('poster-canvas').toBlob(function (blob) {
+            resolve(!!blob && blob.type === 'image/png' && blob.size > 1000);
+          }, 'image/png');
+        });`));
+      await page.evaluate("document.getElementById('poster-close').click(); return true;");
+      await sleep(120);
+      check("海报弹窗可关闭",
+        await page.evaluate("return !document.getElementById('poster-dialog').hasAttribute('open');"));
+
       await page.evaluate("document.getElementById('save-reading').click(); return true;");
       await sleep(200);
       const stored = await page.evaluate(
@@ -268,11 +350,20 @@ const scenarios = [
       await sleep(200);
       check("小六壬视图已显示",
         await page.evaluate("return !document.getElementById('view-liuren').hidden;"));
+      check("小六壬六宫均具备分类细分文案",
+        await page.evaluate(`
+          var types = ['career', 'love', 'wealth', 'study', 'social'];
+          return window.LIUREN_DATA.palaces.every(function (palace) {
+            return types.every(function (type) {
+              return typeof palace.areas[type] === 'string' && palace.areas[type].length > 12;
+            }) && palace.areas.career !== palace.areas.love;
+          });`));
 
       await page.evaluate(`
         var input = document.getElementById('liuren-question');
         input.value = '这次工作变动是否值得推进？';
         input.dispatchEvent(new Event('input', {bubbles:true}));
+        document.querySelector('[data-liuren-type="career"]').click();
         document.getElementById('liuren-question-next').click();
         return true;`);
       await sleep(200);
@@ -293,7 +384,15 @@ const scenarios = [
         await page.evaluate("return !document.getElementById('liuren-calculate').disabled;"));
 
       await page.evaluate("document.getElementById('liuren-calculate').click(); return true;");
-      await sleep(320);
+      await sleep(120);
+      check("小六壬计算前显示静心层",
+        await page.evaluate(`
+          var overlay = document.getElementById('ritual-pause');
+          return !overlay.hidden && overlay.classList.contains('is-visible') &&
+            document.getElementById('ritual-pause-title').textContent.indexOf('深呼吸，在心中默念你的问题') > -1;`));
+      await sleep(3300);
+      check("小六壬静心结束后进入计算过程",
+        await page.evaluate("return document.getElementById('ritual-pause').hidden && !document.getElementById('liuren-step-calculate').hidden;"));
       check("小六壬计算过程已展示",
         await page.evaluate("return document.querySelectorAll('#liuren-calculation-detail .calculation-step').length === 3;"));
       check("小六壬掌诀光点已开始跳动",
@@ -308,6 +407,12 @@ const scenarios = [
       await sleep(220);
       check("小六壬三宫解读已生成",
         await page.evaluate("return document.querySelectorAll('#liuren-result .liuren-three-grid .palace-card, #liuren-result .liuren-three-grid > *').length === 3;"));
+      check("小六壬每宫解读使用所选事业文案",
+        await page.evaluate(`
+          var cards = document.querySelectorAll('#liuren-result .liuren-three-card .method-hint');
+          return cards.length === 3 && Array.prototype.every.call(cards, function (card) {
+            return card.textContent.indexOf('事业视角') > -1;
+          });`));
       check("小六壬综合解读启用打字机",
         await page.evaluate("return !!document.querySelector('#liuren-result .typewriter-skip') && !document.querySelector('#liuren-result .typewriter-skip').hidden;"));
       await page.evaluate(`
@@ -317,6 +422,15 @@ const scenarios = [
       await sleep(120);
       check("小六壬跳过打字后全文显示",
         await page.evaluate("var b = document.querySelector('#liuren-result [data-typewriter-body]'); return !!b && b.textContent.length > 100 && document.querySelector('#liuren-result .typewriter-skip').hidden;"));
+
+      await page.evaluate("document.getElementById('liuren-poster').click(); return true;");
+      await sleep(200);
+      check("小六壬可生成分享海报",
+        await page.evaluate(`var d = document.getElementById('poster-dialog');
+          var c = document.getElementById('poster-canvas');
+          return d.hasAttribute('open') && c.width >= 1080 && c.height >= 1440;`));
+      await page.evaluate("document.getElementById('poster-close').click(); return true;");
+      await sleep(120);
 
       await page.evaluate("document.getElementById('liuren-save').click(); return true;");
       await sleep(200);
@@ -340,11 +454,24 @@ const scenarios = [
       await sleep(200);
       check("六爻视图已显示",
         await page.evaluate("return !document.getElementById('view-liuyao').hidden;"));
+      check("六十四卦均具备分类细分文案",
+        await page.evaluate(`
+          var types = ['career', 'love', 'wealth', 'study', 'social'];
+          var symbols = { career: '在事业上', love: '在感情上', wealth: '在财运上', study: '在学业上', social: '在人际上' };
+          var hexagrams = Object.keys(window.LIUYAO_DATA.hexagrams).map(function (key) {
+            return window.LIUYAO_DATA.hexagrams[key];
+          });
+          return hexagrams.length === 64 && hexagrams.every(function (hexagram) {
+            return types.every(function (type) {
+              return hexagram.domainReadings[type].indexOf(symbols[type]) > -1;
+            }) && hexagram.domainReadings.career !== hexagram.domainReadings.love;
+          });`));
 
       await page.evaluate(`
         var input = document.getElementById('liuyao-question');
         input.value = '面对接下来的项目，我最应该关注什么？';
         input.dispatchEvent(new Event('input', {bubbles:true}));
+        document.querySelector('[data-liuyao-type="career"]').click();
         document.getElementById('liuyao-question-next').click();
         return true;`);
       await sleep(200);
@@ -352,7 +479,13 @@ const scenarios = [
         await page.evaluate("return !document.getElementById('liuyao-step-cast').hidden;"));
 
       await page.evaluate("document.getElementById('liuyao-cast-button').click(); return true;");
-      await sleep(160);
+      await sleep(120);
+      check("六爻首次摇卦前显示静心层",
+        await page.evaluate(`
+          var overlay = document.getElementById('ritual-pause');
+          return !overlay.hidden && overlay.classList.contains('is-visible') &&
+            document.getElementById('ritual-pause-title').textContent.indexOf('深呼吸，在心中默念你的问题') > -1;`));
+      await sleep(3200);
       check("六爻铜钱进入 3D 抛掷",
         await page.evaluate("return document.querySelectorAll('#liuyao-coin-stage .coin-slot').length === 3 && document.getElementById('liuyao-coin-stage').classList.contains('is-tossing');"));
       await sleep(1700);
@@ -368,6 +501,36 @@ const scenarios = [
       await sleep(300);
       check("六爻本卦与变卦已展示",
         await page.evaluate("return document.querySelectorAll('#liuyao-result .hexagram-reading-card').length >= 2;"));
+      check("六爻排盘信息默认折叠",
+        await page.evaluate(`
+          var details = document.querySelector('#liuyao-result .liuyao-chart-details');
+          return !!details && !details.open &&
+            details.querySelector('summary').textContent.indexOf('查看排盘信息（简）') > -1;`));
+      check("简版排盘列出六亲与世应",
+        await page.evaluate(`
+          var rows = document.querySelectorAll('#liuyao-result .simple-chart-grid .simple-chart-row:not(.simple-chart-head)');
+          var marks = Array.prototype.map.call(rows, function (row) {
+            return row.querySelector('.simple-chart-mark').textContent.trim();
+          });
+          var relatives = Array.prototype.map.call(rows, function (row) {
+            return row.querySelector('.simple-chart-relative').textContent.trim();
+          });
+          return rows.length === 6 && relatives.every(function (value) { return value.length > 0; }) &&
+            marks.indexOf('世') > -1 && marks.indexOf('应') > -1;`));
+      await page.evaluate(`
+        document.querySelector('#liuyao-result .liuyao-chart-details > summary').click();
+        return true;`);
+      await sleep(120);
+      check("展开排盘信息后显示完整装卦",
+        await page.evaluate(`
+          var details = document.querySelector('#liuyao-result .liuyao-chart-details');
+          return details.open && document.querySelectorAll('#liuyao-result .chart-card').length === 2;`));
+      check("六爻每卦解读使用所选事业文案",
+        await page.evaluate(`
+          var cards = document.querySelectorAll('#liuyao-result .hexagram-reading-card');
+          return cards.length >= 2 && Array.prototype.every.call(cards, function (card) {
+            return card.textContent.indexOf('事业解读') > -1 && card.textContent.indexOf('在事业上') > -1;
+          });`));
       check("六爻综合解卦启用打字机",
         await page.evaluate("return !!document.querySelector('#liuyao-result .typewriter-skip') && !document.querySelector('#liuyao-result .typewriter-skip').hidden;"));
       await page.evaluate(`
@@ -377,6 +540,19 @@ const scenarios = [
       await sleep(120);
       check("六爻跳过打字后全文显示",
         await page.evaluate("var b = document.querySelector('#liuyao-result [data-typewriter-body]'); return !!b && b.textContent.length > 80 && document.querySelector('#liuyao-result .typewriter-skip').hidden;"));
+
+      await page.evaluate("document.getElementById('liuyao-poster').click(); return true;");
+      await sleep(200);
+      check("六爻可生成分享海报",
+        await page.evaluate(`var d = document.getElementById('poster-dialog');
+          var c = document.getElementById('poster-canvas');
+          var dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
+          return d.hasAttribute('open') && c.width === Math.round(540 * dpr) &&
+            c.height === Math.round(720 * dpr);`),
+        await page.evaluate(`var c = document.getElementById('poster-canvas');
+          return c.width + ' × ' + c.height;`));
+      await page.evaluate("document.getElementById('poster-close').click(); return true;");
+      await sleep(120);
 
       check("六亲六神装卦表已生成",
         await page.evaluate("return document.querySelectorAll('#liuyao-result .chart-card').length === 2;"),
@@ -448,6 +624,51 @@ const scenarios = [
       check("六爻历史详情保留装卦表",
         await page.evaluate("return document.querySelectorAll('#history-detail-content .chart-row').length === 14;"),
         await page.evaluate("return document.querySelectorAll('#history-detail-content .chart-row').length + ' 行';"));
+    }
+  },
+  {
+    name: "全局错误处理",
+    async run(page) {
+      await page.evaluate(`
+        window.__errorGuardLogs = [];
+        window.__originalConsoleError = console.error;
+        console.error = function () {
+          window.__errorGuardLogs.push(Array.prototype.map.call(arguments, function (arg) {
+            if (typeof arg === 'string') { return arg; }
+            if (arg && arg.message) { return arg.message; }
+            try { return JSON.stringify(arg); } catch (error) { return String(arg); }
+          }).join(' '));
+          return window.__originalConsoleError.apply(console, arguments);
+        };
+        return true;`);
+
+      await page.evaluate(`
+        window.setTimeout(function () {
+          throw new Error('全局错误监听测试');
+        }, 0);
+        return true;`);
+      await sleep(350);
+      check("运行时错误弹出云雾提示",
+        await page.evaluate(`
+          var dialog = document.querySelector('.error-guard-dialog');
+          return !!dialog && dialog.hasAttribute('open') &&
+            dialog.textContent.indexOf('占卜云雾遮蔽了视线，请刷新重试') > -1;`));
+      check("运行时错误已打印到 console",
+        await page.evaluate("return window.__errorGuardLogs.some(function (line) { return line.indexOf('全局错误监听测试') > -1; });"));
+      check("错误提示出现后页面未白屏",
+        await page.evaluate("return document.body.textContent.length > 100 && !!document.querySelector('.error-guard-panel');"));
+
+      await page.evaluate("Promise.reject(new Error('未处理拒绝测试')); return true;");
+      await sleep(350);
+      check("未处理 Promise 拒绝已打印到 console",
+        await page.evaluate("return window.__errorGuardLogs.some(function (line) { return line.indexOf('未处理拒绝测试') > -1; });"));
+      check("错误提示框提供刷新按钮",
+        await page.evaluate("return !!document.querySelector('[data-error-reload]');"));
+      await page.evaluate("document.querySelector('[data-error-dismiss]').click(); return true;");
+      await sleep(200);
+      check("错误提示框可关闭",
+        await page.evaluate("var dialog = document.querySelector('.error-guard-dialog'); return !!dialog && !dialog.hasAttribute('open');"));
+      await page.evaluate("if (window.__originalConsoleError) { console.error = window.__originalConsoleError; } return true;");
     }
   }
 ];

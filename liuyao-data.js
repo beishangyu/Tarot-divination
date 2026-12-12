@@ -96,27 +96,27 @@
   };
 
   const domainTemplates = {
-    career: function (brief, upper, lower) {
-      return "事业上，可借" + upper.nature + "在上、" + lower.nature +
+    career: function (name, brief, upper, lower) {
+      return "《" + name + "》在事业上，可借" + upper.nature + "在上、" + lower.nature +
         "在下的结构理解推进条件。" + brief + " 行动时宜" +
         elementGuidance[upper.element] + "，同时" + elementGuidance[lower.element] + "。";
     },
-    love: function (brief, upper, lower) {
-      return "感情上，关系会同时受到" + upper.nature + "与" + lower.nature +
+    love: function (name, brief, upper, lower) {
+      return "《" + name + "》在感情上，关系会同时受到" + upper.nature + "与" + lower.nature +
         "两种力量影响。" + brief + " 沟通时宜" +
         elementGuidance[upper.element] + "，也需" + elementGuidance[lower.element] + "。";
     },
-    wealth: function (brief, upper, lower) {
-      return "财运上，宜先核对资源流动与现实条件。" + brief + " 处理钱款时宜" +
+    wealth: function (name, brief, upper, lower) {
+      return "《" + name + "》在财运上，宜先核对资源流动与现实条件。" + brief + " 处理钱款时宜" +
         elementGuidance[upper.element] + "，并" + elementGuidance[lower.element] + "。";
     },
-    study: function (brief, upper, lower) {
-      return "学业上，可把" + upper.nature + "与" + lower.nature +
+    study: function (name, brief, upper, lower) {
+      return "《" + name + "》在学业上，可把" + upper.nature + "与" + lower.nature +
         "理解成方法与环境之间的配合。" + brief + " 学习安排宜" +
         elementGuidance[upper.element] + "，同时" + elementGuidance[lower.element] + "。";
     },
-    social: function (brief, upper, lower) {
-      return "人际上，宜观察彼此立场、边界和持续行动。" + brief + " 互动中宜" +
+    social: function (name, brief, upper, lower) {
+      return "《" + name + "》在人际上，宜观察彼此立场、边界和持续行动。" + brief + " 互动中宜" +
         elementGuidance[upper.element] + "，并" + elementGuidance[lower.element] + "。";
     }
   };
@@ -151,11 +151,11 @@
       symbol: String.fromCodePoint(0x4DC0 + row[3] - 1),
       brief: brief,
       domainReadings: {
-        career: domainTemplates.career(brief, upperTrigram, lowerTrigram),
-        love: domainTemplates.love(brief, upperTrigram, lowerTrigram),
-        wealth: domainTemplates.wealth(brief, upperTrigram, lowerTrigram),
-        study: domainTemplates.study(brief, upperTrigram, lowerTrigram),
-        social: domainTemplates.social(brief, upperTrigram, lowerTrigram)
+        career: domainTemplates.career(row[2], brief, upperTrigram, lowerTrigram),
+        love: domainTemplates.love(row[2], brief, upperTrigram, lowerTrigram),
+        wealth: domainTemplates.wealth(row[2], brief, upperTrigram, lowerTrigram),
+        study: domainTemplates.study(row[2], brief, upperTrigram, lowerTrigram),
+        social: domainTemplates.social(row[2], brief, upperTrigram, lowerTrigram)
       }
     };
   });

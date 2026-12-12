@@ -48,7 +48,9 @@
   border: 1px solid var(--line-soft);
   border-radius: 8px;
   padding: 18px 16px;
-  background: rgba(9, 11, 24, 0.55);
+  background: rgba(9, 11, 24, 0.46);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .chart-card > header {
@@ -165,6 +167,141 @@
   font-size: 11px;
 }
 
+/* 排盘折叠面板：默认收起，避免一上来就给新手过多术语。 */
+.liuyao-chart-details {
+  padding: 0;
+}
+
+.liuyao-chart-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.liuyao-chart-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.liuyao-chart-details > summary::marker {
+  content: "";
+}
+
+.liuyao-chart-details > summary:hover {
+  color: var(--gold-bright);
+}
+
+.liuyao-chart-details > summary:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+.liuyao-chart-summary-title small {
+  margin-left: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+
+.liuyao-chart-chevron {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 200ms ease;
+}
+
+.liuyao-chart-details[open] > summary .liuyao-chart-chevron {
+  transform: rotate(-135deg);
+}
+
+.liuyao-chart-body {
+  padding: 0 0 26px;
+}
+
+.simple-chart {
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  padding: 16px 18px;
+  background: rgba(9, 11, 24, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.simple-chart-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.simple-chart-meta b {
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+
+.simple-chart-grid {
+  display: grid;
+  gap: 2px;
+}
+
+.simple-chart-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.8fr;
+  align-items: center;
+  gap: 10px;
+  border-radius: 4px;
+  padding: 7px 10px;
+  color: var(--muted-strong);
+  font-size: 12px;
+}
+
+.simple-chart-row:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.simple-chart-head {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.simple-chart-row.is-shi {
+  color: var(--gold-bright);
+  background: rgba(215, 180, 106, 0.09);
+}
+
+.simple-chart-row.is-ying {
+  color: var(--gold);
+  background: rgba(215, 180, 106, 0.05);
+}
+
+.simple-chart-mark {
+  justify-self: end;
+  font-weight: 700;
+}
+
+.liuyao-chart-body .liuyao-chart-subtitle {
+  margin-top: 22px;
+}
+
 @media (max-width: 760px) {
   .chart-pair {
     grid-template-columns: minmax(0, 1fr);
@@ -178,5 +315,15 @@
 
   .chart-cell.chart-branch small {
     display: none;
+  }
+
+  .simple-chart {
+    padding: 14px 12px;
+  }
+
+  .simple-chart-row {
+    gap: 8px;
+    padding: 7px 8px;
+    font-size: 11px;
   }
 }

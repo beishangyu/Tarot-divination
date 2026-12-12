@@ -1,0 +1,201 @@
+/* 全局错误提示：尽量独立于业务样式，保证脚本异常时仍能正常显示。 */
+.error-guard-dialog {
+  width: min(430px, calc(100% - 32px));
+  max-height: calc(100vh - 40px);
+  margin: auto;
+  border: 0;
+  border-radius: 16px;
+  padding: 0;
+  background: transparent;
+  color: #f4efe2;
+  overflow: visible;
+}
+
+.error-guard-dialog::backdrop {
+  background:
+    radial-gradient(circle at 50% 38%, rgba(43, 39, 74, 0.55), rgba(2, 3, 9, 0.9) 68%),
+    rgba(2, 3, 9, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.error-guard-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(215, 180, 106, 0.3);
+  border-radius: 16px;
+  padding: 42px 30px 28px;
+  background:
+    radial-gradient(circle at 50% 0, rgba(215, 180, 106, 0.14), transparent 55%),
+    radial-gradient(circle at 50% 110%, rgba(105, 91, 182, 0.2), transparent 62%),
+    linear-gradient(160deg, #141730, #090b19 62%, #05060e);
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+  text-align: center;
+  animation: errorGuardIn 260ms ease-out both;
+}
+
+.error-guard-panel::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(215, 180, 106, 0.12);
+  border-radius: 11px;
+  pointer-events: none;
+}
+
+.error-guard-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 12% 20%, rgba(255, 255, 255, 0.8) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 82% 14%, rgba(215, 180, 106, 0.85) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 90% 72%, rgba(157, 174, 255, 0.6) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 18% 84%, rgba(255, 255, 255, 0.55) 0 0.6px, transparent 1.2px),
+    radial-gradient(circle at 58% 38%, rgba(255, 255, 255, 0.4) 0 0.6px, transparent 1.2px);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.error-guard-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.error-guard-sigil {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 18px;
+  place-items: center;
+  border: 1px solid rgba(215, 180, 106, 0.46);
+  border-radius: 50%;
+  color: #e3c47c;
+  font-size: 23px;
+  line-height: 1;
+  box-shadow:
+    inset 0 0 26px rgba(215, 180, 106, 0.1),
+    0 0 24px rgba(215, 180, 106, 0.08);
+  animation: errorGuardBreathe 6s ease-in-out infinite;
+}
+
+.error-guard-eyebrow {
+  margin: 0 0 10px;
+  color: #d7b46a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+}
+
+.error-guard-title {
+  margin: 0 0 12px;
+  color: #f6f0df;
+  font-family: "Songti SC", "SimSun", "Noto Serif SC", Georgia, serif;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.error-guard-desc {
+  max-width: 30ch;
+  margin: 0 auto 24px;
+  color: rgba(190, 186, 205, 0.82);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.error-guard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.error-guard-button {
+  min-height: 44px;
+  border: 1px solid rgba(215, 180, 106, 0.36);
+  border-radius: 6px;
+  padding: 0 20px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #f4efe2;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.error-guard-button:hover {
+  border-color: rgba(215, 180, 106, 0.62);
+  background: rgba(215, 180, 106, 0.08);
+  transform: translateY(-1px);
+}
+
+.error-guard-button:focus-visible {
+  outline: 2px solid #e3c47c;
+  outline-offset: 2px;
+}
+
+.error-guard-button.is-primary {
+  border-color: rgba(222, 189, 116, 0.8);
+  background: linear-gradient(180deg, #e3c47c, #c9a458);
+  color: #1c1709;
+  font-weight: 700;
+}
+
+.error-guard-button.is-primary:hover {
+  background: linear-gradient(180deg, #ecd18d, #d3ae62);
+}
+
+@keyframes errorGuardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes errorGuardBreathe {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 20px rgba(215, 180, 106, 0.08),
+      0 0 14px rgba(215, 180, 106, 0.05);
+  }
+
+  50% {
+    box-shadow:
+      inset 0 0 30px rgba(215, 180, 106, 0.16),
+      0 0 30px rgba(215, 180, 106, 0.14);
+  }
+}
+
+@media (max-width: 480px) {
+  .error-guard-panel {
+    padding: 36px 22px 24px;
+  }
+
+  .error-guard-title {
+    font-size: 21px;
+  }
+
+  .error-guard-actions {
+    flex-direction: column-reverse;
+  }
+
+  .error-guard-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error-guard-panel,
+  .error-guard-sigil {
+    animation: none;
+  }
+}

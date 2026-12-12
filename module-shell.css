@@ -56,8 +56,10 @@
   border-radius: 9px;
   padding: 19px 20px;
   background:
-    radial-gradient(circle at 0 50%, rgba(215, 180, 106, 0.07), transparent 46%),
-    linear-gradient(145deg, rgba(18, 21, 41, 0.92), rgba(9, 11, 25, 0.88));
+    radial-gradient(circle at 0 50%, rgba(215, 180, 106, 0.08), transparent 46%),
+    linear-gradient(145deg, rgba(18, 21, 41, 0.62), rgba(9, 11, 25, 0.52));
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
   color: var(--text);
   text-align: left;
   cursor: pointer;
@@ -90,8 +92,8 @@
 .home-module-card.is-selected {
   border-color: rgba(215, 180, 106, 0.54);
   background:
-    radial-gradient(circle at 0 50%, rgba(215, 180, 106, 0.1), transparent 48%),
-    linear-gradient(145deg, rgba(21, 24, 47, 0.94), rgba(10, 12, 27, 0.9));
+    radial-gradient(circle at 0 50%, rgba(215, 180, 106, 0.12), transparent 48%),
+    linear-gradient(145deg, rgba(21, 24, 47, 0.7), rgba(10, 12, 27, 0.6));
 }
 
 .home-module-symbol {
@@ -571,7 +573,9 @@
   border: 1px solid var(--line-soft);
   border-radius: 6px;
   padding: 14px;
-  background: rgba(255, 255, 255, 0.018);
+  background: rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .result-path span,
